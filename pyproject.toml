@@ -1,0 +1,67 @@
+[project]
+name = "deskpilot"
+version = "0.1.0"
+description = "Evaluating Multi-Agent Debate for Risk-Controlled Equity Trading (Paper-First Research Platform)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.14,<1.17",
+    "duckdb>=1.2,<1.5",
+    "fastapi>=0.115,<0.120",
+    "httpx>=0.28,<0.29",
+    "langgraph>=0.3,<0.7",
+    "numpy>=2.0,<2.3",
+    "pandas>=2.2,<2.4",
+    "pyarrow>=18,<21",
+    "pydantic>=2.10,<2.12",
+    "python-telegram-bot>=22,<22.9",
+    "scikit-learn>=1.6,<1.8",
+    "scipy>=1.14,<1.17",
+    "sqlalchemy>=2.0,<2.1",
+    "tzdata>=2024.2,<2027",
+    "uvicorn>=0.34,<0.36",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.120,<6.140",
+    "mypy>=1.14,<1.18",
+    "pytest>=8.3,<8.5",
+    "ruff>=0.9,<0.12",
+]
+audit = [
+    "pip-audit>=2.8,<3",
+]
+
+[project.scripts]
+deskpilot = "deskpilot.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/deskpilot"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+ignore_missing_imports = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short"

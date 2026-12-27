@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: deskpilot
+      POSTGRES_USER: deskpilot
+      POSTGRES_PASSWORD: deskpilot_local_only
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deskpilot -d deskpilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - deskpilot_pg:/var/lib/postgresql/data
+
+volumes:
+  deskpilot_pg:
