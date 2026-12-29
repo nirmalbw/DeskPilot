@@ -20,10 +20,11 @@
 2. Click **Simulate Crash After Broker Accept** — show state paused in `UNKNOWN_OUTCOME` while `broker_order_count = 1`.
 3. Click **Run Worker** — show reconciliation via `client_order_id` (`get_order_by_client_id`) settling the existing fill with **zero duplicate submission**, exact cash delta, and full ledger conservation.
 
-### 2:15 – 3:00 | Experiment Comparison & Honest Failure Case
-1. Switch to **Experiment Comparison** and toggle `A / B / C / D` + `Equal-Weight B&H` + `Random Filter`.
-2. State the predeclared primary metric (`D − B` mean daily net return) and read the **paired moving-block bootstrap 95% CI** honestly (if it spans zero, explicitly say superiority is not supported!).
-3. Click a disagreement row where **debate hurt** (missed winner or took a loss; clearly label synthetic fixture examples if running offline) and explain why a negative/null finding is valuable.
+### 2:15 – 3:00 | The Market Study & an Honest Negative Result
+1. Switch to **Market Study**. State the result first: trained on 2010–2019, the model made 12.7% a year in 2020–2026, and the average stock made 17.0%.
+2. Point to **Why the model fell behind**: volatile stocks lost money before 2020 and did well afterwards.
+3. Point to **How to turn 12.7% into 66.9%**: the same model looks brilliant once common backtesting mistakes are added. That is why the design was locked before the test years were opened.
+4. Close on the open question. The debate comparison runs end to end, but its offline agents follow a script, so **Experiment Comparison** shows no difference between B and D. A run with a real language model is the next step.
 
 ---
 
@@ -37,5 +38,5 @@
 6. **Evidence Validation & Threat Model** — Masked symbols, strict operator/unit validator, prompt-injection defense, fail-closed vs `VALID_ABSTAIN`.
 7. **Execution Safety & Regulatory Gates** — Double-click idempotency, crash reconciliation, Telegram webhook security, SEBI Apr 2026 / Upstox gates.
 8. **Experimental Design (A / B / C / D)** — Frozen candidate stream, common evidence, random filter, doubled friction, moving-block bootstrap.
-9. **Results & Honest Limitations** — Measured figures from `artifacts/experiment_latest.json` (explicitly labeling synthetic + fixture replay vs pending real Ollama run).
-10. **Takeaways & Future Work** — Real NSE licensed feed, real Ollama local pilot, disposable PostgreSQL multi-connection CI.
+9. **Results & Honest Limitations** — The market study on real prices (`artifacts/market_study.json`), then the scripted debate run (`artifacts/experiment_latest.json`), which checks the machinery only.
+10. **Takeaways & Future Work** — A recorded debate run with a real language model, new data to check the momentum lead, disposable PostgreSQL multi-connection CI.

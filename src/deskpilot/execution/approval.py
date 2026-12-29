@@ -41,6 +41,7 @@ from deskpilot.db.models import (
     OrderEventRow,
     OrderIntentRow,
     OutboxEventRow,
+    PositionRow,
     ProposalRow,
     SystemStateRow,
 )
@@ -215,6 +216,7 @@ def approve_proposal(
     mode: TradingMode,
     now_utc: datetime | None = None,
     idempotency_key: str | None = None,
+    allow_exit: bool = False,
 ) -> ApprovalResult:
     if mode == TradingMode.LIVE_DISABLED:
         raise LiveTradingDisabledError("Real-money execution is disabled.")
@@ -267,8 +269,17 @@ def approve_proposal(
         session.flush()
         raise ApprovalExpiredError(f"Proposal {proposal_id} expired at {proposal.expires_at_utc}.")
 
-    if proposal.side == Side.SELL.value:
-        raise ValidationError("SELL execution not yet enabled; long-only entry path only")
+    is_exit = proposal.side == Side.SELL.value
+    if is_exit:
+        if not allow_exit:
+            raise ValidationError("SELL execution not yet enabled; long-only entry path only")
+        held = session.scalars(
+            select(PositionRow.quantity).where(
+                PositionRow.account_id == account_id, PositionRow.symbol == proposal.symbol
+            )
+        ).one_or_none()
+        if (held or 0) < proposal.quantity:
+            raise RiskVetoError("SELL quantity exceeds the held position.")
     if proposal.expires_at_utc < proposal.as_of_utc:
         raise ValidationError("Proposal expires_at_utc precedes as_of_utc.")
     if not proposal.risk_passed or proposal.ai_verdict != AgentVerdict.PASS.value:
@@ -277,9 +288,11 @@ def approve_proposal(
         )
     if proposal.quantity <= 0 or proposal.price_cap <= ZERO or proposal.cash_required < ZERO:
         raise RiskVetoError("Invalid order quantity, price cap, or cash requirement.")
-    if proposal.stop_price >= proposal.price_cap:
+    if not is_exit and proposal.stop_price >= proposal.price_cap:
         raise RiskVetoError("BUY stop_price must be below price_cap.")
-    if proposal.cash_required < round_paise(Decimal(proposal.quantity) * proposal.price_cap):
+    if not is_exit and proposal.cash_required < round_paise(
+        Decimal(proposal.quantity) * proposal.price_cap
+    ):
         raise RiskVetoError("BUY cash_required must cover quantity * price_cap.")
 
     acct_stmt = _maybe_for_update(

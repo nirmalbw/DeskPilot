@@ -31,6 +31,43 @@ export interface HealthResponse {
   halted: boolean;
   halt_reason: string;
   simulated: boolean;
+  autopilot?: boolean;
+}
+
+// GET /api/autopilot
+export interface AutopilotStatus {
+  enabled: boolean;
+  market_open: boolean;
+  activity: string;
+  last_update_ist: string | null;
+  last_error: string | null;
+  provider: string;
+  model: string;
+  prices: { symbol: string; price: string; exchange: string }[];
+  signals: Record<string, "BUY" | "HOLD" | "DOWN">;
+  positions: {
+    symbol: string;
+    quantity: number;
+    avg_price: string;
+    last_price: string;
+    unrealized_pnl: string;
+    stop_price: string | null;
+  }[];
+  account: {
+    equity: string;
+    available: string;
+    unrealized_pnl: string;
+    daily_loss_pct: number;
+    drawdown_pct: number;
+  } | null;
+  decisions: {
+    at_ist: string;
+    symbol: string;
+    outcome: string;
+    reason: string;
+    order_state: string | null;
+  }[];
+  log: { at_ist: string; message: string }[];
 }
 
 export interface EvidenceItem {
@@ -445,4 +482,91 @@ export interface ExperimentResponse {
     cost_per_improvement_note: string;
   };
   disagreements: DisagreementCase[];
+}
+
+// Real-market study: GET /api/study, written by `deskpilot study test`.
+export type StudyVerdict = "better" | "worse" | "unclear";
+
+export interface StudyPerformance {
+  yearly_return: number;
+  volatility: number;
+  sharpe: number;
+  worst_drop: number;
+  growth_of_1: number;
+}
+
+export interface StudyGap {
+  yearly_gap: number;
+  low: number;
+  high: number;
+  verdict: StudyVerdict;
+}
+
+export interface StudyRankingTest {
+  mean_ic: number;
+  low: number;
+  high: number;
+  verdict: StudyVerdict;
+  by_year: Record<string, number>;
+}
+
+export interface MarketStudy {
+  generated_at: string;
+  disclosure: string;
+  data: {
+    companies_seen: number;
+    first_date: string;
+    last_date: string;
+    second_source: {
+      companies_compared: number;
+      daily_returns_compared: number;
+      agree_within_half_a_percent: number;
+    };
+  };
+  protocol: {
+    frozen_at: string;
+    design_sha256: string;
+    chosen_model: string;
+    times_test_years_opened: number;
+    validation: Record<string, { mean_ic: number; by_year: Record<string, number> }>;
+  };
+  test: {
+    period: {
+      trained_until: string;
+      first: string;
+      last: string;
+      sessions: number;
+      companies: number;
+      companies_no_longer_trading: number;
+    };
+    ranking_test: StudyRankingTest;
+    money_test: StudyGap;
+    versus_nifty50: StudyGap;
+    market_adjusted: StudyGap & { beta: number };
+    results: Record<"model" | "average" | "nifty50" | "nifty500", StudyPerformance>;
+    by_year: Record<"model" | "average" | "nifty50" | "nifty500", Record<string, number>>;
+    trading: {
+      yearly_turnover: number;
+      costs_inr: number;
+      start_value_inr: number;
+      final_value_inr: number;
+    };
+    luck: {
+      portfolios: number;
+      model_before_costs: number;
+      share_beaten: number;
+      median: number;
+      bin_edges: number[];
+      bin_counts: number[];
+    };
+    start_day: { tried: number; ahead_min: number; ahead_max: number };
+    robustness: ({ key: string } & StudyPerformance)[];
+    after_the_fact: {
+      month_ahead_return_calmest_to_wildest: { training_years: number[]; test_years: number[] };
+      holdings_calmer_than: number;
+      momentum_rule_versus_average: StudyGap;
+      bias_ladder: { key: string; yearly_return: number }[];
+    };
+    curve: { dates: string[]; model: number[]; average: number[]; nifty50: number[] };
+  };
 }

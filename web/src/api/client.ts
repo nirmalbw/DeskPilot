@@ -1,10 +1,12 @@
 import type {
   ApproveRequest,
   ApproveResponse,
+  AutopilotStatus,
   ExperimentResponse,
   HaltRequest,
   HaltResponse,
   HealthResponse,
+  MarketStudy,
   OrdersResponse,
   ProposalDetail,
   ProposalSummary,
@@ -16,9 +18,10 @@ import type {
   WorkerRunRequest,
   WorkerRunResponse,
 } from "./generated";
+import recordedExperiment from "../../../artifacts/experiment_latest.json";
+import publishedStudy from "../../../artifacts/market_study.json";
 import {
   DEMO_APPROVAL_TOKENS,
-  FIXTURE_EXPERIMENT,
   FIXTURE_HEALTH,
   FIXTURE_REVEALS,
   computeLocalStress,
@@ -311,6 +314,21 @@ export async function probeHealth(): Promise<{ health: HealthResponse; source: D
   }
 }
 
+export function loadAutopilot(): Promise<AutopilotStatus> {
+  return fetchJson<AutopilotStatus>("/api/autopilot", undefined, 8000);
+}
+
+export function controlAutopilot(body: {
+  enabled?: boolean;
+  scan_now?: boolean;
+}): Promise<AutopilotStatus> {
+  return fetchJson<AutopilotStatus>(
+    "/api/autopilot",
+    { method: "POST", body: JSON.stringify(body) },
+    8000,
+  );
+}
+
 export async function loadProposals(source: DataSource): Promise<ProposalSummary[]> {
   if (source === "api") {
     try {
@@ -468,7 +486,18 @@ export async function loadExperiment(source: DataSource): Promise<ExperimentResp
       if (!isNetworkError(err)) throw err;
     }
   }
-  return FIXTURE_EXPERIMENT;
+  return recordedExperiment as unknown as ExperimentResponse;
+}
+
+export async function loadStudy(source: DataSource): Promise<MarketStudy> {
+  if (source === "api") {
+    try {
+      return await fetchJson<MarketStudy>("/api/study");
+    } catch (err) {
+      if (!isNetworkError(err)) throw err;
+    }
+  }
+  return publishedStudy as MarketStudy;
 }
 
 export function formatINR(value: string | number): string {

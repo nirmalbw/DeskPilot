@@ -5,6 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    // The published study result lives outside web/. Nothing else out there may be served.
+    fs: { allow: [".", "../artifacts"] },
     proxy: {
       "/api": "http://127.0.0.1:8000",
     },

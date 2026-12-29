@@ -56,7 +56,7 @@ class MarketSnapshot(FrozenModel):
     friction_per_share: Decimal
     quantity: int
     features: dict[str, float]
-    model_prob: float
+    model_prob: float | None  # None when no forecast model backs the trade.
     adv_20d_shares: int
     gap_shock_price: float
     sector_note: str = Field(default="", max_length=1000)
@@ -90,7 +90,7 @@ class MarketSnapshot(FrozenModel):
         ):
             if not dec_val.is_finite() or dec_val < 0:
                 raise ValueError(f"{name} must be finite and non-negative.")
-        if not math.isfinite(self.model_prob) or not (0.0 <= self.model_prob <= 1.0):
+        if self.model_prob is not None and not (0.0 <= self.model_prob <= 1.0):
             raise ValueError("model_prob must be finite and in [0.0, 1.0].")
         if not math.isfinite(self.gap_shock_price) or self.gap_shock_price < 0.0:
             raise ValueError("gap_shock_price must be finite and non-negative.")
@@ -152,7 +152,9 @@ def get_features(snap: MarketSnapshot) -> list[EvidenceItem]:
 
 
 def get_model_forecast(snap: MarketSnapshot) -> list[EvidenceItem]:
-    """Return calibrated probability forecast from the snapshot."""
+    """Return calibrated probability forecast from the snapshot, if there is one."""
+    if snap.model_prob is None:
+        return []
     return [
         _make_item(
             snap,

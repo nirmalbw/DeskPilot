@@ -14,10 +14,11 @@ import math
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from deskpilot.contracts import (
@@ -69,6 +70,9 @@ from deskpilot.fixtures import (
 from deskpilot.math.fees import DEFAULT_NSE_DELIVERY_FEES
 from deskpilot.math.sizing import SizingInput, compute_position_size
 
+if TYPE_CHECKING:
+    from deskpilot.autopilot import Autopilot
+
 # Isolated future outcomes map — NEVER exposed to agents or tools!
 _ISOLATED_FUTURE_OUTCOMES: dict[str, dict[str, Any]] = {
     "prop_slice1_001": {
@@ -112,6 +116,11 @@ class HaltRequest(BaseModel):
 
 class WorkerRunRequest(BaseModel):
     simulate_crash_after_broker_accept: bool = False
+
+
+class AutopilotRequest(BaseModel):
+    enabled: bool | None = None
+    scan_now: bool = False
 
 
 class StressRequest(BaseModel):
@@ -245,17 +254,66 @@ def _http_status(exc: DeskPilotError) -> int:
     return 400
 
 
+def _live_proposal_detail(row: ProposalRow, autopilot: Autopilot) -> dict[str, Any]:
+    """Real evidence and agent reports; rule-based exits have none, so say so plainly."""
+    detail = autopilot.proposal_detail(row.proposal_id) or {}
+    reports = detail.get("reports") or {}
+    is_exit = row.side == Side.SELL.value
+    missing = "Rule-based exit; the agents were not consulted." if is_exit else "No valid output."
+    for role in ("bull", "bear"):
+        reports[role] = reports.get(role) or {
+            "role": role,
+            "stance": "ABSTAIN",
+            "summary": missing,
+            "invalidation_condition": "None",
+            "citations": [],
+        }
+    reports["risk_manager"] = reports.get("risk_manager") or {
+        "verdict": row.ai_verdict,
+        "reason_codes": [],
+        "summary": row.disagreement_note or missing,
+        "counterargument": "None",
+        "citations": [],
+    }
+    empty_sizing = {
+        "risk_budget": "0.00",
+        **dict.fromkeys(("q_risk", "q_exposure", "q_cash", "q_liquidity", "q_portfolio"), 0),
+        "q_final": row.quantity,
+        "binding_constraint": row.binding_constraint,
+    }
+    return {
+        **_serialize_proposal(row),
+        "bars_until_cutoff": detail.get("bars_until_cutoff") or [],
+        "evidence": detail.get("evidence") or [],
+        "reports": reports,
+        "future_hidden": False,
+        "sizing_breakdown": detail.get("sizing_breakdown") or empty_sizing,
+    }
+
+
 def create_app(
     database_url: str = "sqlite:///./deskpilot_api.db",
     *,
     experiment_artifact: str = "artifacts/experiment_latest.json",
+    study_artifact: str = "artifacts/market_study.json",
     seed_demo: bool = True,
+    autopilot: Autopilot | None = None,
+    web_dir: Path | None = None,
 ) -> FastAPI:
     """Create a configured DeskPilot FastAPI app instance."""
     load_env_file()
-    engine = make_engine(database_url)
-    init_db(engine)
-    sf = make_session_factory(engine)
+    account_id = "paper_acct_1"
+    if autopilot is not None:
+        from deskpilot.autopilot import ACCOUNT_ID
+
+        account_id = ACCOUNT_ID
+        seed_demo = False
+        sf = autopilot.sf
+        engine = sf.kw["bind"]
+    else:
+        engine = make_engine(database_url)
+        init_db(engine)
+        sf = make_session_factory(engine)
     broker = PaperBroker()
     if seed_demo:
         _seed_demo_data(sf)
@@ -286,13 +344,36 @@ def create_app(
             "live_enabled": False,
             "halted": halted,
             "halt_reason": reason,
-            "simulated": True,
+            "simulated": autopilot is None,
+            "autopilot": autopilot is not None,
         }
+
+    @app_inst.get("/api/autopilot")
+    def autopilot_status() -> dict[str, Any]:
+        if autopilot is None:
+            raise HTTPException(status_code=404, detail="Start it with: deskpilot autopilot")
+        return autopilot.status()
+
+    @app_inst.post("/api/autopilot")
+    def autopilot_control(body: AutopilotRequest) -> dict[str, Any]:
+        if autopilot is None:
+            raise HTTPException(status_code=404, detail="Start it with: deskpilot autopilot")
+        if body.enabled is not None:
+            autopilot.enabled = body.enabled
+        if body.scan_now:
+            autopilot.request_scan()
+        return autopilot.status()
 
     @app_inst.get("/api/proposals")
     def list_proposals() -> list[dict[str, Any]]:
         with sf() as session:
-            rows = session.query(ProposalRow).order_by(ProposalRow.proposal_id).all()
+            rows = (
+                session.query(ProposalRow)
+                .order_by(ProposalRow.created_at_utc.desc(), ProposalRow.proposal_id)
+                .all()
+            )
+            if autopilot is None:
+                rows.sort(key=lambda r: r.proposal_id)
             return [_serialize_proposal(r) for r in rows]
 
     @app_inst.get("/api/proposals/{proposal_id}")
@@ -302,6 +383,8 @@ def create_app(
             if row is None:
                 raise HTTPException(status_code=404, detail="Proposal not found.")
             data = _serialize_proposal(row)
+        if autopilot is not None:
+            return _live_proposal_detail(row, autopilot)
         reports = slice1_fixture_reports()
         evidence = [e.model_dump(mode="json") for e in slice1_evidence()]
         serialized_reports = {k: v.model_dump(mode="json") for k, v in reports.items()}
@@ -368,7 +451,7 @@ def create_app(
                     approval_token=body.approval_token,
                     actor_id=body.actor_id,
                     chat_id=body.chat_id,
-                    account_id="paper_acct_1",
+                    account_id=account_id,
                     mode=TradingMode.PAPER,
                     idempotency_key=body.idempotency_key,
                 )
@@ -396,8 +479,8 @@ def create_app(
     @app_inst.get("/api/orders")
     def orders() -> dict[str, Any]:
         with sf() as session:
-            acct = session.get(AccountRow, "paper_acct_1")
-            avail = get_available_cash(session, "paper_acct_1") if acct else ZERO
+            acct = session.get(AccountRow, account_id)
+            avail = get_available_cash(session, account_id) if acct else ZERO
             reservations = session.query(CashReservationRow).all()
             intents = session.query(OrderIntentRow).order_by(OrderIntentRow.created_at_utc).all()
             events = session.query(OrderEventRow).order_by(OrderEventRow.event_id).all()
@@ -405,7 +488,7 @@ def create_app(
             ledger = session.query(LedgerEntryRow).order_by(LedgerEntryRow.entry_id).all()
             return {
                 "account": {
-                    "account_id": acct.account_id if acct else "paper_acct_1",
+                    "account_id": acct.account_id if acct else account_id,
                     "mode": acct.mode if acct else TradingMode.PAPER.value,
                     "cash": str(acct.cash) if acct else "0.00",
                     "available_cash": str(avail),
@@ -476,6 +559,8 @@ def create_app(
 
     @app_inst.post("/api/worker/run")
     def run_worker(body: WorkerRunRequest | None = None) -> dict[str, Any]:
+        if autopilot is not None:
+            raise HTTPException(status_code=409, detail="The autopilot processes its own orders.")
         crash = bool(body and body.simulate_crash_after_broker_accept)
         try:
             processed = process_outbox_once(
@@ -561,6 +646,18 @@ def create_app(
             )
         return dict(json.loads(path.read_text(encoding="utf-8")))
 
+    @app_inst.get("/api/study")
+    def study() -> dict[str, Any]:
+        path = Path(study_artifact)
+        if not path.exists():
+            raise HTTPException(
+                status_code=404,
+                detail="Study result not found. Run `deskpilot study test` first.",
+            )
+        return dict(json.loads(path.read_text(encoding="utf-8")))
+
+    if web_dir is not None and (web_dir / "index.html").is_file():
+        app_inst.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
     return app_inst
 
 

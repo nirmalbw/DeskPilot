@@ -1,0 +1,295 @@
+{
+ "frozen_at": "2026-12-29T12:24:43+00:00",
+ "reason": "First freeze, before any result after 2019 was computed.",
+ "design_sha256": "31c9e35901e484a7cbca3f923555cfdb35516e9773d80e6c9ca451e84265456e",
+ "design": {
+  "training_period": [
+   "2010-01-01",
+   "2019-12-31"
+  ],
+  "test_start": "2020-01-01",
+  "universe": {
+   "companies": 200,
+   "chosen_by": "median traded value over the past 126 sessions",
+   "min_price_inr": 20.0,
+   "min_sessions_in_past_year": 240
+  },
+  "signals": {
+   "momentum_12_1": "Return over the past year, skipping the latest month",
+   "momentum_6_1": "Return over the past six months, skipping the latest month",
+   "momentum_3_1": "Return over the past three months, skipping the latest month",
+   "residual_momentum": "12-1 momentum not explained by the market, per unit of risk",
+   "steady_gains": "Share of up days in the past six months",
+   "return_1m": "Return over the past month",
+   "return_1w": "Return over the past week",
+   "overnight_1m": "Past month's return earned between close and open",
+   "intraday_1m": "Past month's return earned between open and close",
+   "near_52w_high": "Price relative to its 52-week high",
+   "above_200d": "Price relative to its 200-day average",
+   "volatility_1m": "Daily volatility over the past month",
+   "volatility_1y": "Daily volatility over the past year",
+   "beta_1y": "Sensitivity to the universe average over the past year",
+   "best_day_1m": "Largest one-day gain in the past month",
+   "skew_1y": "Asymmetry of daily returns over the past year",
+   "range_1m": "Average daily high-low range over the past month",
+   "traded_value": "Typical daily traded value",
+   "value_trend": "Recent traded value relative to its one-year norm",
+   "illiquidity": "Price move per rupee traded over the past quarter"
+  },
+  "label": "rank of the next-open return over the following 21 sessions",
+  "candidates": {
+   "momentum_rule": "rank by momentum_12_1",
+   "ridge": "Ridge(alpha=1000.0)",
+   "boosted_small": "HistGradientBoostingRegressor(early_stopping=False, l2_regularization=10.0, learning_rate=0.03, max_features=0.5, max_iter=150, max_leaf_nodes=6, min_samples_leaf=1000, random_state=42)",
+   "boosted_large": "HistGradientBoostingRegressor(early_stopping=False, l2_regularization=10.0, learning_rate=0.03, max_features=0.5, max_iter=300, max_leaf_nodes=16, min_samples_leaf=1000, random_state=42)",
+   "blend": "average of Ridge(alpha=1000.0), HistGradientBoostingRegressor(early_stopping=False, l2_regularization=10.0, learning_rate=0.03, max_features=0.5, max_iter=150, max_leaf_nodes=6, min_samples_leaf=1000, random_state=42)"
+  },
+  "chosen_by": "highest t-statistic of the weekly rank correlation in validation",
+  "validation_years": [
+   2014,
+   2015,
+   2016,
+   2017,
+   2018,
+   2019
+  ],
+  "portfolio": {
+   "holdings": 20,
+   "keep_until_rank": 40,
+   "rebalance_every_sessions": 21,
+   "capital_inr": 1000000.0,
+   "fees": {
+    "effective_from": "2026-04-01",
+    "brokerage_rate": "0",
+    "brokerage_cap_per_order": "0",
+    "stt_buy_rate": "0.001",
+    "stt_sell_rate": "0.001",
+    "stamp_duty_buy_rate": "0.00015",
+    "exchange_rate": "0.0000297",
+    "sebi_rate": "0.000001",
+    "gst_rate": "0.18",
+    "dp_charge_per_sell": "15.93",
+    "slippage_bps": "10"
+   }
+  },
+  "headline_tests": {
+   "ranking_test": "mean weekly rank correlation with next month's returns, 95% range",
+   "money_test": "yearly growth after costs relative to the cost-free average, 95% range"
+  },
+  "ranges": {
+   "method": "moving-block bootstrap",
+   "resamples": 5000,
+   "seed": 42,
+   "ranking_block_weeks": 13,
+   "money_block_sessions": 21
+  }
+ },
+ "training_data_sha256": "742e7d29a3cc197cebc0baab8f1b6d57fdbc6741c6eff123c951c90f7a5825eb",
+ "validation": {
+  "momentum_rule": {
+   "by_year": {
+    "2014": -0.00422,
+    "2015": 0.07444,
+    "2016": -0.05834,
+    "2017": 0.05847,
+    "2018": 0.06294,
+    "2019": 0.10978
+   },
+   "mean_ic": 0.04058,
+   "t_stat": 1.664,
+   "share_positive": 0.6089
+  },
+  "ridge": {
+   "by_year": {
+    "2014": 0.0714,
+    "2015": 0.11753,
+    "2016": -0.00075,
+    "2017": 0.03168,
+    "2018": 0.1919,
+    "2019": 0.14019
+   },
+   "mean_ic": 0.09177,
+   "t_stat": 2.678,
+   "share_positive": 0.6347
+  },
+  "boosted_small": {
+   "by_year": {
+    "2014": 0.07177,
+    "2015": 0.10632,
+    "2016": -0.01555,
+    "2017": 0.02136,
+    "2018": 0.1876,
+    "2019": 0.14156
+   },
+   "mean_ic": 0.08527,
+   "t_stat": 2.585,
+   "share_positive": 0.631
+  },
+  "boosted_large": {
+   "by_year": {
+    "2014": 0.05809,
+    "2015": 0.0859,
+    "2016": -0.01776,
+    "2017": 0.02117,
+    "2018": 0.14832,
+    "2019": 0.12831
+   },
+   "mean_ic": 0.07049,
+   "t_stat": 2.467,
+   "share_positive": 0.6236
+  },
+  "blend": {
+   "by_year": {
+    "2014": 0.07342,
+    "2015": 0.11391,
+    "2016": -0.00862,
+    "2017": 0.02596,
+    "2018": 0.19493,
+    "2019": 0.14322
+   },
+   "mean_ic": 0.09023,
+   "t_stat": 2.637,
+   "share_positive": 0.631
+  }
+ },
+ "chosen_model": "ridge",
+ "weights": {
+  "momentum_12_1": -0.004153,
+  "momentum_6_1": -0.014122,
+  "momentum_3_1": -0.003731,
+  "residual_momentum": 0.055232,
+  "steady_gains": 0.006082,
+  "return_1m": -0.020585,
+  "return_1w": -0.011166,
+  "overnight_1m": -0.009941,
+  "intraday_1m": 0.0099,
+  "near_52w_high": 0.021186,
+  "above_200d": 0.004791,
+  "volatility_1m": -0.022885,
+  "volatility_1y": -0.029446,
+  "beta_1y": -0.02653,
+  "best_day_1m": 0.005982,
+  "skew_1y": -0.007676,
+  "range_1m": 0.003269,
+  "traded_value": -0.004269,
+  "value_trend": 0.01488,
+  "illiquidity": 0.004695
+ },
+ "rehearsal": {
+  "period": {
+   "trained_until": "2013-12-31",
+   "first": "2014-01-01",
+   "last": "2019-12-31",
+   "sessions": 1474,
+   "companies": 380,
+   "companies_no_longer_trading": 21
+  },
+  "ranking_test": {
+   "mean_ic": 0.08273,
+   "low": 0.02136,
+   "high": 0.14185,
+   "verdict": "better",
+   "share_of_weeks_positive": 0.6117,
+   "weeks": 291,
+   "by_year": {
+    "2014": 0.08013,
+    "2015": 0.11626,
+    "2016": 0.0004,
+    "2017": 0.0023,
+    "2018": 0.16137,
+    "2019": 0.14249
+   },
+   "month_ahead_gap_by_tenth": [
+    -0.01411,
+    -0.0029,
+    -0.00151,
+    0.00068,
+    0.00089,
+    0.00175,
+    0.00141,
+    0.00264,
+    0.0054,
+    0.00572
+   ]
+  },
+  "money_test": {
+   "yearly_gap": 0.0797,
+   "low": -0.04447,
+   "high": 0.21473,
+   "verdict": "unclear"
+  },
+  "results": {
+   "model": {
+    "yearly_return": 0.18403,
+    "volatility": 0.12516,
+    "sharpe": 0.933,
+    "worst_drop": 0.16668,
+    "growth_of_1": 2.7548
+   },
+   "average": {
+    "yearly_return": 0.09663,
+    "volatility": 0.18452,
+    "sharpe": 0.268,
+    "worst_drop": 0.32413,
+    "growth_of_1": 1.739
+   },
+   "nifty50": {
+    "yearly_return": 0.11587,
+    "volatility": 0.13351,
+    "sharpe": 0.439,
+    "worst_drop": 0.22516,
+    "growth_of_1": 1.9303
+   },
+   "nifty500": {
+    "yearly_return": 0.12331,
+    "volatility": 0.13615,
+    "sharpe": 0.482,
+    "worst_drop": 0.20816,
+    "growth_of_1": 2.0087
+   }
+  },
+  "bias_lab": [
+   {
+    "key": "honest",
+    "yearly_return": 0.18403,
+    "average_yearly_return": 0.09663
+   },
+   {
+    "key": "no_costs",
+    "yearly_return": 0.18999,
+    "average_yearly_return": 0.09663
+   },
+   {
+    "key": "same_close",
+    "yearly_return": 0.18502,
+    "average_yearly_return": 0.09699
+   },
+   {
+    "key": "survivors_only",
+    "yearly_return": 0.18679,
+    "average_yearly_return": 0.09492
+   },
+   {
+    "key": "trained_on_test_years",
+    "yearly_return": 0.19733,
+    "average_yearly_return": 0.09663
+   },
+   {
+    "key": "todays_list",
+    "yearly_return": 0.21926,
+    "average_yearly_return": 0.19766
+   },
+   {
+    "key": "all_mistakes",
+    "yearly_return": 0.46639,
+    "average_yearly_return": 0.19826
+   }
+  ]
+ },
+ "openings": [
+  {
+   "opened_at": "2026-12-29T12:24:55+00:00",
+   "design_sha256": "31c9e35901e484a7cbca3f923555cfdb35516e9773d80e6c9ca451e84265456e"
+  }
+ ]
+}

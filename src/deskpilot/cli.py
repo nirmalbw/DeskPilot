@@ -1,4 +1,5 @@
-"""DeskPilot command-line entry point (`demo`, `experiment`, `serve`, `worker`, `integrations`)."""
+"""DeskPilot command-line entry point (`demo`, `experiment`, `study`, `serve`, `worker`,
+`integrations`, `paper`, `autopilot`)."""
 
 from __future__ import annotations
 
@@ -7,7 +8,7 @@ import io
 import json
 import os
 import sys
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from deskpilot.contracts import (
@@ -15,6 +16,7 @@ from deskpilot.contracts import (
     ZERO,
     AgentVerdict,
     ApprovalExpiredError,
+    DeskPilotError,
     ProposalSnapshot,
     RiskReviewOutput,
     RiskVetoError,
@@ -24,6 +26,7 @@ from deskpilot.contracts import (
     Variant,
     format_ist,
     load_env_file,
+    utc_now,
 )
 from deskpilot.db.models import (
     AccountRow,
@@ -327,6 +330,148 @@ def run_demo(db_path: str = "deskpilot_demo.db", *, as_json: bool = False) -> di
     return summary
 
 
+def _positive_decimal(text: str) -> Decimal:
+    try:
+        value = Decimal(text)
+    except InvalidOperation:
+        value = ZERO
+    if not value.is_finite() or value <= ZERO:
+        raise argparse.ArgumentTypeError("must be a positive number")
+    return value
+
+
+def _run_paper(args: argparse.Namespace) -> int:
+    from deskpilot.execution.megabull import MegaBullClient, MegaBullConfig
+
+    try:
+        with MegaBullClient(MegaBullConfig.from_env()) as client:
+            if args.action == "price":
+                for symbol in args.symbols:
+                    q = client.quote(symbol)
+                    print(f"{q.name} ({q.exchange}): ₹{q.price} | fetched {format_ist(utc_now())}")
+                print("Last traded price; it does not move while the market is closed.")
+            elif args.action == "account":
+                acct = client.account()
+                print(
+                    f"Virtual money: ₹{acct['virtualMoney']} | "
+                    f"blocked: ₹{acct['virtualMoneyBlocked']} | "
+                    f"available: ₹{acct['virtualMoneyLeft']}"
+                )
+            elif args.action == "orders":
+                orders = client.orders()
+                for o in orders:
+                    print(
+                        f"#{o.get('id')} {o.get('type')} {o.get('qty')} "
+                        f"{o.get('instrumentName')} {o.get('executionType')} "
+                        f"@ ₹{o.get('price')} {o.get('status')}"
+                    )
+                if not orders:
+                    print("No orders today.")
+            elif args.action == "positions":
+                held = [("position", p) for p in client.positions()]
+                held += [("holding", h) for h in client.holdings()]
+                for kind, p in held:
+                    print(
+                        f"{kind}: {p.get('instrumentName')} qty={p.get('qty')} "
+                        f"avg=₹{p.get('priceAvg')} P&L=₹{p.get('pl')}"
+                    )
+                if not held:
+                    print("No positions or holdings.")
+            elif args.action == "cancel":
+                client.cancel_order(args.order_id)
+                print(f"Order #{args.order_id} cancelled.")
+            else:
+                order = client.place_order(
+                    symbol=args.symbol,
+                    side=Side(args.action.upper()),
+                    quantity=args.quantity,
+                    limit_price=args.limit,
+                    duration="MIS" if args.intraday else "CNC",
+                )
+                print(
+                    f"VIRTUAL order #{order.get('id')}: {args.action.upper()} {args.quantity} "
+                    f"{args.symbol.upper()} -> {order.get('status')}"
+                )
+    except DeskPilotError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _run_study(args: argparse.Namespace) -> int:
+    from deskpilot.study import pipeline
+
+    try:
+        if args.action == "fetch":
+            q = pipeline.fetch()
+            print(
+                f"{q['companies_kept']} companies ({q['companies_kept_no_longer_trading']} no "
+                f"longer trading), {q['first_date']} to {q['last_date']}. "
+                f"{q['second_source']['agree_within_half_a_percent']:.1%} of daily returns agree "
+                "with Upstox."
+            )
+        elif args.action == "freeze":
+            p = pipeline.freeze(reason=args.reason)
+            print(
+                f"Chosen on 2010-2019 data: {p['chosen_model']}. Design {p['design_sha256'][:12]}"
+            )
+        else:
+            pipeline_step = pipeline.run_test if args.action == "test" else pipeline.load_result
+            print(pipeline.describe(pipeline_step()))
+    except DeskPilotError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _run_autopilot(args: argparse.Namespace) -> int:
+    import logging
+
+    from deskpilot.agents.providers import GroqProvider
+    from deskpilot.autopilot import Autopilot
+    from deskpilot.execution.megabull import MegaBullClient, MegaBullConfig
+
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
+    logging.getLogger("deskpilot.autopilot").setLevel(logging.INFO)
+    if not os.getenv("GROQ_API_KEY"):
+        print("Error: the AI agents need GROQ_API_KEY in .env.", file=sys.stderr)
+        return 1
+    engine = make_engine(f"sqlite:///{args.db}")
+    init_db(engine)
+    try:
+        client = MegaBullClient(MegaBullConfig.from_env())
+    except DeskPilotError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    provider = GroqProvider(max_tokens=2048, correct_citations=True)
+    pilot = Autopilot(client, provider, make_session_factory(engine))
+    try:
+        if args.once:
+            pilot.tick()
+            status = pilot.status()
+            for decision in status["decisions"][:10]:
+                print(
+                    f"{decision['at_ist']} {decision['symbol']}: {decision['outcome']} "
+                    f"{decision['order_state'] or ''} | {decision['reason']}"
+                )
+            return 1 if status["last_error"] else 0
+
+        import uvicorn
+
+        from deskpilot.api.app import create_app
+
+        web_dir = Path(__file__).resolve().parents[2] / "web" / "dist"
+        app = create_app(autopilot=pilot, web_dir=web_dir)
+        print(f"AI autopilot (virtual money only): http://127.0.0.1:{args.port}")
+        pilot.start()
+        uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+        return 0
+    finally:
+        pilot.stop()
+        client.close()
+        engine.dispose()
+
+
 def main(argv: list[str] | None = None) -> int:
     # Redirected Windows output defaults to a legacy code page that cannot print the rupee sign.
     for stream in (sys.stdout, sys.stderr):
@@ -355,6 +500,14 @@ def main(argv: list[str] | None = None) -> int:
     p_exp.add_argument("--model", default=None, help="Optional model override (e.g. Groq/Ollama).")
     p_exp.add_argument("--window-days", type=int, default=40)
 
+    p_study = sub.add_parser("study", help="Train on 2010-2019 NSE prices, test on 2020 onwards.")
+    study = p_study.add_subparsers(dest="action", required=True)
+    study.add_parser("fetch", help="Download, clean and cross-check prices (160 MB).")
+    p_freeze = study.add_parser("freeze", help="Choose the model on 2010-2019 and lock the design.")
+    p_freeze.add_argument("--reason", help="Required, and published, once the test was opened.")
+    study.add_parser("test", help="Judge the locked design on 2020 onwards.")
+    study.add_parser("show", help="Print the stored result; needs no data.")
+
     p_serve = sub.add_parser("serve", help="Start the FastAPI research server.")
     p_serve.add_argument("--host", default="127.0.0.1")
     p_serve.add_argument("--port", type=int, default=8000)
@@ -362,7 +515,28 @@ def main(argv: list[str] | None = None) -> int:
     p_worker = sub.add_parser("worker", help="Process pending outbox order intents once.")
     p_worker.add_argument("--db", default="deskpilot_demo.db")
 
-    sub.add_parser("integrations", help="Show Telegram/Upstox settings status (offline).")
+    sub.add_parser("integrations", help="Show integration settings status (offline).")
+
+    p_auto = sub.add_parser(
+        "autopilot", help="Let the AI agents trade MegaBull virtual money, with the web UI."
+    )
+    p_auto.add_argument("--db", default="deskpilot_live.db")
+    p_auto.add_argument("--port", type=int, default=8000)
+    p_auto.add_argument("--once", action="store_true", help="Run one cycle and exit.")
+
+    p_paper = sub.add_parser("paper", help="MegaBull live prices and virtual-money orders.")
+    paper = p_paper.add_subparsers(dest="action", required=True)
+    paper.add_parser("price", help="Show live prices.").add_argument("symbols", nargs="+")
+    paper.add_parser("account", help="Show the virtual balance.")
+    paper.add_parser("orders", help="Show today's orders.")
+    paper.add_parser("positions", help="Show positions and holdings.")
+    paper.add_parser("cancel", help="Cancel a pending order.").add_argument("order_id", type=int)
+    for action in ("buy", "sell"):
+        p_order = paper.add_parser(action, help=f"Place a virtual {action} order.")
+        p_order.add_argument("symbol")
+        p_order.add_argument("quantity", type=int)
+        p_order.add_argument("--limit", type=_positive_decimal, help="Limit price; default market.")
+        p_order.add_argument("--intraday", action="store_true", help="MIS instead of delivery.")
 
     args = parser.parse_args(argv)
     if args.command == "demo":
@@ -396,7 +570,14 @@ def main(argv: list[str] | None = None) -> int:
             reload=False,
         )
         return 0
+    if args.command == "study":
+        return _run_study(args)
+    if args.command == "autopilot":
+        return _run_autopilot(args)
+    if args.command == "paper":
+        return _run_paper(args)
     if args.command == "integrations":
+        from deskpilot.execution.megabull import MegaBullConfig
         from deskpilot.execution.telegram import TelegramConfig
         from deskpilot.execution.upstox_sandbox import UpstoxSandboxConfig
 
@@ -410,6 +591,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Telegram: {'configured' if telegram else 'not configured'}")
         print(f"Telegram webhook secret: {'set' if secret_set else 'not set'}")
         print(f"Upstox sandbox: {'configured' if upstox.configured else 'not configured'}")
+        megabull = "configured" if MegaBullConfig.from_env().configured else "not configured"
+        print(f"MegaBull paper trading: {megabull}")
         print("Settings only; no connection was attempted.")
         return 0
     if args.command == "worker":

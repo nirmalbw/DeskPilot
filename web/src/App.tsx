@@ -2,6 +2,7 @@ import { type KeyboardEvent, useCallback, useEffect, useState } from "react";
 import type {
   ExperimentResponse,
   HealthResponse,
+  MarketStudy as Study,
   OrdersResponse,
   ProposalSummary,
 } from "./api/generated";
@@ -11,25 +12,39 @@ import {
   loadExperiment,
   loadOrders,
   loadProposals,
+  loadStudy,
   probeHealth,
   toggleHalt,
 } from "./api/client";
+import AutopilotView from "./components/AutopilotView";
 import DecisionReplay from "./components/DecisionReplay";
 import ExperimentComparison from "./components/ExperimentComparison";
+import MarketStudy from "./components/MarketStudy";
 import OrderHistory from "./components/OrderHistory";
 import StressTest from "./components/StressTest";
 
-type TabId = "replay" | "experiment" | "orders" | "stress";
+type TabId = "autopilot" | "replay" | "study" | "experiment" | "orders" | "stress";
 
-const TABS: { id: TabId; label: string }[] = [
+const DEMO_TABS: { id: TabId; label: string }[] = [
   { id: "replay", label: "Decision Replay" },
+  { id: "study", label: "Market Study" },
   { id: "experiment", label: "Experiment Comparison" },
   { id: "orders", label: "Order History & Recovery" },
   { id: "stress", label: "Stress Test" },
 ];
 
+const LIVE_TABS: { id: TabId; label: string }[] = [
+  { id: "autopilot", label: "AI Autopilot" },
+  { id: "replay", label: "AI Decisions" },
+  { id: "study", label: "Market Study" },
+  { id: "orders", label: "Orders" },
+  { id: "stress", label: "Stress Test" },
+];
+
 export default function App() {
-  const [tab, setTab] = useState<TabId>("replay");
+  // A link ending in #study opens the study directly.
+  const linksToStudy = window.location.hash === "#study";
+  const [tab, setTab] = useState<TabId>(linksToStudy ? "study" : "replay");
   const [source, setSource] = useState<DataSource>("offline_fixture");
   const [health, setHealth] = useState<HealthResponse>({
     status: "ok",
@@ -44,18 +59,31 @@ export default function App() {
   const [orders, setOrders] = useState<OrdersResponse | null>(null);
   const [experiment, setExperiment] = useState<ExperimentResponse | null>(null);
   const [experimentError, setExperimentError] = useState<string | null>(null);
+  const [study, setStudy] = useState<Study | null>(null);
+  const [studyError, setStudyError] = useState<string | null>(null);
   const [haltBusy, setHaltBusy] = useState(false);
+  const live = source === "api" && Boolean(health.autopilot);
+  const TABS = live ? LIVE_TABS : DEMO_TABS;
+  const prices =
+    tab === "study"
+      ? "HISTORICAL TEST ON REAL PRICES"
+      : health.simulated
+        ? "SIMULATED FIXTURES"
+        : "REAL PRICES, VIRTUAL MONEY";
 
   const hydrate = useCallback(async () => {
     const probed = await probeHealth();
     setSource(probed.source);
     setHealth(probed.health);
     setExperimentError(null);
+    setStudyError(null);
+    if (probed.health.autopilot && !linksToStudy) setTab("autopilot");
 
-    const [propsRes, ordsRes, expRes] = await Promise.allSettled([
+    const [propsRes, ordsRes, expRes, studyRes] = await Promise.allSettled([
       loadProposals(probed.source),
       loadOrders(probed.source),
       loadExperiment(probed.source),
+      loadStudy(probed.source),
     ]);
     if (propsRes.status === "fulfilled") setProposals(propsRes.value);
     if (ordsRes.status === "fulfilled") setOrders(ordsRes.value);
@@ -65,7 +93,13 @@ export default function App() {
       setExperiment(null);
       setExperimentError(expRes.reason instanceof Error ? expRes.reason.message : String(expRes.reason));
     }
-  }, []);
+    if (studyRes.status === "fulfilled") {
+      setStudy(studyRes.value);
+    } else {
+      setStudy(null);
+      setStudyError(studyRes.reason instanceof Error ? studyRes.reason.message : String(studyRes.reason));
+    }
+  }, [linksToStudy]);
 
   useEffect(() => {
     void hydrate();
@@ -116,7 +150,7 @@ export default function App() {
         <div className="mode-banner-title">
           <span className="pulse-dot" aria-hidden="true" />
           <span>
-            {health.mode} MODE · {health.simulated ? "SIMULATED FIXTURES" : "LOCAL PAPER ENGINE"} · LIVE TRADING DISABLED
+            {health.mode} MODE · {prices} · LIVE TRADING DISABLED
           </span>
         </div>
         <div className="banner-controls">
@@ -187,6 +221,7 @@ export default function App() {
         aria-labelledby={`tab-${tab}`}
         className="main-content"
       >
+        {tab === "autopilot" && <AutopilotView onUpdate={refreshProposalsAndOrders} />}
         {tab === "replay" && (
           <DecisionReplay
             source={source}
@@ -196,6 +231,7 @@ export default function App() {
             onProposalMutated={refreshProposalsAndOrders}
           />
         )}
+        {tab === "study" && <MarketStudy study={study} error={studyError} />}
         {tab === "experiment" && (
           <ExperimentComparison experiment={experiment} error={experimentError} />
         )}
@@ -203,6 +239,7 @@ export default function App() {
           <OrderHistory
             source={source}
             orders={orders}
+            live={live}
             onRefreshOrders={refreshProposalsAndOrders}
           />
         )}

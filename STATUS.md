@@ -24,13 +24,15 @@
 
 ## Commands & Actual Results (Verbatim)
 - `ruff.exe check src tests` -> `All checks passed!` (`RUFF_CHECK_EXIT=0`)
-- `ruff.exe format --check src tests` -> `45 files already formatted` (`RUFF_FMT_EXIT=0`)
+- `ruff.exe format --check src tests` -> `60 files already formatted` (`RUFF_FMT_EXIT=0`)
 - `web`: `npm run typecheck` -> exit 0
-- `web`: `npm run build` -> `dist/assets/index-GobF-esL.js 626.21 kB │ gzip: 177.98 kB`, `built in 3.35s` (exit 0)
-- `web`: `npm test` -> `Test Files 1 passed (1), Tests 7 passed (7)` (exit 0)
+- `web`: `npm run build` -> exit 0
+- `web`: `npm test` -> `Test Files 4 passed (4), Tests 15 passed (15)` (exit 0)
 - Python 3.10 live check on `contracts`/`math` (with 2 stdlib 3.11+ aliases `StrEnum`/`UTC`) -> `MATH_OK: q_final=40, planned_loss=440.00, gap_loss=840.00, buy_fee=11.86, brier=0.1600, boot_ci=[-0.000333, 0.001167], bool_rejected=True`
 - Python 3.12 `.venv\Scripts\python.exe -m compileall -q src tests` -> `COMPILEALL_EXIT=0`
-- Python 3.12: `pytest` -> 122 passed; `mypy src` -> no issues in 37 source files; `deskpilot demo` -> exit 0
+- Python 3.12: `pytest` -> 178 passed; `mypy src` -> no issues in 49 source files; `deskpilot demo` -> exit 0
+- `deskpilot study test` -> identical result with 1 and 6 CPU threads; the refitted weights match the locked ones
+- All of the tests above also pass on a clean copy of only the files that git would publish
 - **Skipped / Pending (explicitly disclosed):**
   - PostgreSQL Docker Compose concurrent multi-connection test: `docker` not installed locally.
   - Local Ollama inference: optional fallback (`ollama` absent locally); **`GroqProvider` added** (`https://api.groq.com/openai/v1/chat/completions`, zero extra deps, reads `GROQ_API_KEY` env var, redacted errors, host-pinned). A real Groq run has not been recorded.
@@ -40,7 +42,7 @@
   - `pip-audit` / `gitleaks`: not executed offline.
 
 ## Next Unfinished Tests
-1. `uv run deskpilot experiment`, then update `docs/report.md` Section 4 with the measured synthetic figures.
+1. A recorded debate run with a real language model (Groq or Ollama). The research question depends on it.
 2. PostgreSQL concurrency test through Docker Compose.
 3. Telegram webhook delivery and Upstox sandbox calls against the real services.
-4. Optional: a local Ollama or Groq run for real model telemetry.
+4. New price data to check the momentum lead from the market study (`docs/market_study.md`).

@@ -14,7 +14,7 @@ This project asks a concrete empirical question:
 
 Rather than claiming novelty for agent roles or optimizing for impressive backtest screenshots, DeskPilot treats a **null or negative result as scientifically valuable**. It builds an auditable, leak-checked, offline-reproducible experimental harness comparing four decision variants over a single frozen out-of-sample candidate stream.
 
-> **Status Disclosure (Honesty Rule):** This report documents the implemented architecture, methodology, safeguards, and experimental protocol. **Measured portfolio return figures, bootstrap confidence intervals, and real local-model (Ollama) inference telemetry are currently `PENDING`** because PyPI bandwidth throttling prevented completing the `.venv` dependency sync in this build environment (see `STATUS.md`), and local Ollama installation was skipped due to hardware/disk constraints. Synthetic fixture runs are strictly labeled simulated and are **never** presented as market returns.
+> **Status Disclosure (Honesty Rule):** Section 4 holds two kinds of result that answer different questions. The **market study** uses real NSE prices and tests the quantitative model. The **A/B/C/D experiment** runs on synthetic prices with scripted agents, so it checks the machinery and **does not answer the research question above**. That needs a recorded run with a real language model, which is still pending. Synthetic runs are labeled simulated and are **never** presented as market returns.
 
 ---
 
@@ -68,27 +68,71 @@ Additional controls:
 
 ---
 
+### 3.4 Market Study Design (Real Prices)
+- **Companies:** on each date, the 200 most-traded NSE companies of that time, including ones that later failed or changed their name.
+- **Years:** the model is chosen and trained on 2010–2019 and judged on 2020–2026.
+- **Lock:** every choice and the two headline tests were recorded with a fingerprint before the test years were opened.
+- The full method, data checks and limits are in [market_study.md](market_study.md).
+
+---
+
 ## 4. Results
 
-| Metric | Value | Source Artifact | Status |
-| --- | --- | --- | --- |
-| Section 3 sizing proof | 40 sh, ₹10,000 buy, ₹440 planned loss, ₹840 gap loss @ ₹230 | Stdlib check + `tests/test_math_sizing.py` | Math verified statically & in-memory; `pytest` run **PENDING** `.venv` sync |
-| Python lint & format | 0 errors, 45/45 files formatted | `ruff.exe check/format --check src tests` | **PASSED** |
-| Frontend typecheck, build, tests | 0 TS errors, Vite build 3.35s, **7/7 Vitest tests passed** | `web/` (`npm run typecheck/build/test`) | **PASSED** |
-| Independent code & fairness reviews | 2 read-only reviews completed; all BLOCKER/HIGH findings routed & fixed | Subagents `54e19a1d`, `a9e3e8b9` | **COMPLETED** |
-| A/B/C/D synthetic cohort run | `D − B` CI, `D − C` CI, Brier scores, Sharpe, drawdowns, telemetry | `artifacts/experiment_latest.json` | **PENDING** `.venv` sync |
-| Real local LLM pilot (`OllamaProvider`) | Citation accuracy, veto rate, latency p50/p95, RAM | Pending Ollama install | **PENDING** |
-| Live NSE / Telegram / Upstox Sandbox | Real credentials absent | `STATUS.md` | **UNVERIFIED** |
+### 4.1 Market Study (Real NSE Prices, 2020–2026)
+
+| | Return a year | Sharpe | Worst drop |
+| --- | ---: | ---: | ---: |
+| Trained model, after costs | 12.7% | 0.47 | −30.3% |
+| Average of the same 200 stocks, no costs | 17.0% | 0.59 | −41.4% |
+| Nifty 50 | 11.1% | 0.35 | −38.4% |
+| Momentum rule, after costs | 31.8% | 0.93 | −38.0% |
+
+**The trained model did not beat the average stock.** It grew 3.6% a year slower, with a 95% range of −12.7% to +5.8%. In training it learned to avoid volatile stocks, which lost money before 2020 and did well afterwards.
+
+The untrained momentum rule beat the average by 12.7% a year (95% range +0.7% to +26.7%). That comparison was made after the test years were opened, so it is a lead for new data and not a confirmed result.
+
+The same model appears to earn 66.9% a year once common backtesting mistakes are added, which is why the design was locked first.
+
+*Source:* `artifacts/market_study.json`
+
+### 4.2 Debate Experiment (Synthetic Prices, Scripted Agents)
+
+| Measure | Value |
+| --- | --- |
+| Candidates and window | 32 candidates over 46 sessions, seed 42 |
+| Trades passed by A / B / C / D | 32 / 22 / 22 / 22 |
+| `D − B` (primary comparison) | Exactly 0 |
+| `D − C` (rebuttal comparison) | Exactly 0 |
+| Citation accuracy | 100% |
+| Brier score: constant / momentum / logistic / boosted trees | 0.249 / 0.251 / 0.279 / 0.269 |
+
+The differences are exactly zero because the scripted agents give B, C and D the same verdicts. The run shows that the harness works from end to end. It says nothing about whether debate helps. On these synthetic prices no trained forecast beat the constant baseline.
+
+*Source:* `artifacts/experiment_latest.json`
+
+### 4.3 Engineering Checks
+
+| Check | Result |
+| --- | --- |
+| Python tests | 178 passed |
+| Web tests | 15 passed; type check and production build pass |
+| Lint, formatting and types | No issues from Ruff or mypy (49 source files) |
+| Section 3 sizing example: 40 shares, ₹10,000 buy, ₹440 planned loss, ₹840 gap loss at ₹230 | Covered by `tests/test_math_sizing.py` |
+| Bugs planted on purpose in the market study | 8 of 8 caught |
+| Independent code & fairness reviews | 2 read-only reviews completed; all BLOCKER/HIGH findings routed & fixed |
+| Debate comparison with a real language model | **PENDING** |
+| Telegram webhook, Upstox sandbox and PostgreSQL in Docker | **UNVERIFIED** against the real services |
 
 ---
 
 ## 5. Threats to Validity & Limitations
 
-1. **Synthetic Data ≠ Market Returns:** Default cohort bars are seeded synthetic series. Real NSE equity behavior (fat tails, earnings announcements, circuit limits, regime shifts, survivorship bias) is not captured until a licensed point-in-time feed is connected.
+1. **Synthetic Data ≠ Market Returns:** The debate experiment runs on seeded synthetic prices, which leave out much of real NSE behavior, such as fat tails, earnings announcements, circuit limits and regime shifts. Only the market study uses real prices.
 2. **Pretraining Leakage on Masked Tickers:** Masking symbols (`SYN_001`) and using relative session numbers reduces ticker memorization, but cannot *prove* zero LLM pretraining leakage on historical patterns if real data is fed to hosted/pretrained models.
 3. **Daily-Bar Ambiguity:** Daily OHLC cannot resolve whether the high or low occurred first intraday. DeskPilot chooses a conservative convention (gap fills at `open_raw` if opened below stop; intraday stops filled after opening exits so proceeds cannot fund same-morning buys).
 4. **Offline Fixture Simulation vs Fresh Inference:** Fixture agent outputs verify pipeline mechanics, validation fail-closed behavior, and experiment accounting — they **do not** measure real LLM reasoning quality, latency, or cost.
 5. **Non-Circular Moving-Block Bootstrap Power:** On short laptop-scale windows (e.g., 40–48 sessions, `block_length = 5`), standard non-circular MBB slightly underweights endpoints and produces wide confidence intervals.
+6. **One Market, One Test Period:** The market study covers seven years of one market, leaves out dividends and tax, and applies today's fees to every year. The model never saw prices after 2019, but its designers knew broadly how markets had behaved since.
 
 ---
 

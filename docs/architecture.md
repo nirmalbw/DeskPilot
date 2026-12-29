@@ -20,6 +20,7 @@ flowchart TD
     Approval --> Outbox["Transactional Outbox & Cash Reservation"]
     Outbox --> Worker["Execution Worker (reconcile-before-resubmit)"]
     Worker --> Paper["PaperBroker (default)"]
+    Worker --> MegaBull["MegaBull virtual account (autopilot)"]
     Worker --> Sandbox["Upstox Sandbox Adapter (optional, mocked-HTTP tested)"]
     Worker -.-> Live["LiveDisabledAdapter (hard-blocked)"]
     DB --> API["FastAPI (OpenAPI; /reveal isolated from all agent tools)"]
@@ -30,6 +31,7 @@ flowchart TD
 
 - `src/deskpilot/math/` imports **only** Python stdlib, `pydantic`, `numpy`/`scipy` (no DB, web, broker, or agent imports).
 - `src/deskpilot/agents/tools.py` **never** imports `reveal` endpoints, future bars past `cutoff_utc`, broker clients, credentials, or repository files.
+- `src/deskpilot/study/` **never** imports agent, broker or database code. It shares the fee schedule and the bootstrap in `math/`.
 - Real symbols (`RELIANCE`, `ACME-SYN`) stay inside the trusted application layer; historical experiment prompts receive masked IDs (`SYN_001`) and relative session numbers (`0`, `-1`, `-5`).
 
 ## Approval, Reservation & Crash-Recovery Sequence
@@ -80,4 +82,21 @@ flowchart LR
     C --> Sim
     D --> Sim
     Sim --> Stats["Paired Moving-Block Bootstrap CI (D-B primary, D-C rebuttal isolation)"]
+```
+
+## Market Study Pipeline
+
+The study runs on its own, apart from the trading system. Choosing a model and judging it are separate commands, and the second refuses to run if anything locked by the first has changed.
+
+```mermaid
+flowchart LR
+    Archive["Public NSE price archive (pinned revision)"] --> Panel["Cleaned prices (renames joined, splits repaired)"]
+    Upstox["Upstox daily prices"] -.->|"cross-check"| Panel
+    Panel -->|"2010–2019 only"| Freeze["study freeze: choose the model, lock the design"]
+    Freeze --> Lock["market_study_protocol.json"]
+    Lock --> Test["study test: refit, check against the lock, judge 2020–2026"]
+    Panel --> Test
+    Test --> Result["market_study.json"]
+    Result --> API["GET /api/study"]
+    Result --> UI["Market Study tab (also bundled for offline use)"]
 ```

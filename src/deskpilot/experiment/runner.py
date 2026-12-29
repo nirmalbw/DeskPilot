@@ -22,7 +22,7 @@ import math
 import random
 import statistics
 import subprocess
-import tracemalloc
+import sys
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -31,7 +31,7 @@ from typing import Any
 import pandas as pd
 
 from deskpilot.agents.cache import AgentCache
-from deskpilot.agents.graph import run_decision_graph
+from deskpilot.agents.graph import build_decision_graph, run_decision_graph
 from deskpilot.agents.providers import (
     AgentProvider,
     FixtureProvider,
@@ -70,6 +70,35 @@ def _file_sha256(path: Path) -> str:
     if not path.exists():
         return "missing"
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _peak_ram_mb() -> float:
+    """Peak memory of this process, read from the OS (tracing allocations tripled the run time)."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("others", ctypes.c_size_t * 7),
+            ]
+
+        counters = Counters()
+        counters.cb = ctypes.sizeof(Counters)
+        get_process = ctypes.windll.kernel32.GetCurrentProcess
+        get_process.restype = wintypes.HANDLE
+        get_info = ctypes.windll.kernel32.K32GetProcessMemoryInfo
+        get_info.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+        if not get_info(get_process(), ctypes.byref(counters), counters.cb):
+            return 0.0
+        return float(counters.PeakWorkingSetSize) / 1024**2
+    import resource
+
+    peak = float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+    return peak / 1024**2 if sys.platform == "darwin" else peak / 1024
 
 
 def _percentile(vals: list[float], q: float) -> float:
@@ -171,7 +200,9 @@ def _select_frozen_candidates(
     for row in frozen.to_dict(orient="records"):
         sdate = str(row["session_date"])
         sym = str(row["symbol"])
-        feat_cut = compute_features(bars_df, benchmark_df, cutoff_date=sdate)
+        # Features never mix symbols, so only this candidate's own bars are needed.
+        own_bars = bars_df[bars_df["symbol"].astype(str) == sym]
+        feat_cut = compute_features(own_bars, benchmark_df, cutoff_date=sdate)
         match = feat_cut[
             (feat_cut["symbol"].astype(str) == sym)
             & (feat_cut["session_date"].astype(str) == sdate)
@@ -290,231 +321,224 @@ def run_experiment(
     """Run the reproducible A/B/C/D evaluation cohort and optionally persist JSON artifact."""
     if window_days < 1:
         raise ValueError("window_days must be >= 1.")
-    tracemalloc.start()
-    try:
-        bars_df, bench_df, manifest = generate_synthetic_bars(
-            seed=seed, n_symbols=n_symbols, n_sessions=n_sessions
-        )
-        wf = run_walkforward(
-            bars_df,
-            bench_df,
-            horizon=5,
-            holdout_days=30,
-            train_min_days=90,
-            val_days=25,
-            fee_schedule=DEFAULT_NSE_DELIVERY_FEES,
-        )
-        oos_df = wf["oos_predictions"]
-        assert isinstance(oos_df, pd.DataFrame)
-        raw_holdout = wf["holdout_dates"]
-        assert isinstance(raw_holdout, list)
-        holdout_dates = [str(d) for d in raw_holdout]
-        holdout_start = holdout_dates[0] if holdout_dates else None
-        all_dates = sorted(bars_df["session_date"].astype(str).unique().tolist())
-        dev_dates = [d for d in all_dates if holdout_start is None or d < holdout_start]
-        oos_dates = sorted(oos_df["session_date"].astype(str).unique().tolist())
-        window_dates = oos_dates[-window_days:] if window_days < len(oos_dates) else oos_dates
-        candidates = _select_frozen_candidates(
-            oos_df, bars_df, bench_df, window_dates, prob_threshold=prob_threshold
-        )
-        bt_start = window_dates[0]
-        bt_end_idx = min(len(dev_dates) - 1, dev_dates.index(window_dates[-1]) + 6)
-        bt_dates = [d for d in dev_dates if bt_start <= d <= dev_dates[bt_end_idx]]
-        provider = _build_provider(provider_name, recorded_path=recorded_path, model=model)
-        cache = AgentCache(":memory:")
+    bars_df, bench_df, manifest = generate_synthetic_bars(
+        seed=seed, n_symbols=n_symbols, n_sessions=n_sessions
+    )
+    wf = run_walkforward(
+        bars_df,
+        bench_df,
+        horizon=5,
+        holdout_days=30,
+        train_min_days=90,
+        val_days=25,
+        fee_schedule=DEFAULT_NSE_DELIVERY_FEES,
+    )
+    oos_df = wf["oos_predictions"]
+    assert isinstance(oos_df, pd.DataFrame)
+    raw_holdout = wf["holdout_dates"]
+    assert isinstance(raw_holdout, list)
+    holdout_dates = [str(d) for d in raw_holdout]
+    holdout_start = holdout_dates[0] if holdout_dates else None
+    all_dates = sorted(bars_df["session_date"].astype(str).unique().tolist())
+    dev_dates = [d for d in all_dates if holdout_start is None or d < holdout_start]
+    oos_dates = sorted(oos_df["session_date"].astype(str).unique().tolist())
+    window_dates = oos_dates[-window_days:] if window_days < len(oos_dates) else oos_dates
+    candidates = _select_frozen_candidates(
+        oos_df, bars_df, bench_df, window_dates, prob_threshold=prob_threshold
+    )
+    bt_start = window_dates[0]
+    bt_end_idx = min(len(dev_dates) - 1, dev_dates.index(window_dates[-1]) + 6)
+    bt_dates = [d for d in dev_dates if bt_start <= d <= dev_dates[bt_end_idx]]
+    provider = _build_provider(provider_name, recorded_path=recorded_path, model=model)
+    cache = AgentCache(":memory:")
+    graph = build_decision_graph(provider, cache=cache)
 
-        variant_rows: dict[str, list[dict[str, Any]]] = {v.value: [] for v in Variant}
-        telemetry: dict[str, dict[str, Any]] = {}
-        decision_records: list[dict[str, Any]] = []
+    variant_rows: dict[str, list[dict[str, Any]]] = {v.value: [] for v in Variant}
+    telemetry: dict[str, dict[str, Any]] = {}
+    decision_records: list[dict[str, Any]] = []
 
-        for v in Variant:
-            latencies: list[float] = []
-            tokens_in = 0
-            tokens_out = 0
-            uncached_tokens_in = 0
-            uncached_tokens_out = 0
-            cache_hits = 0
-            fresh_calls = 0
-            schema_failures = 0
-            provider_failures = 0
-            injection_failures = 0
-            unsupported_claims = 0
-            citation_accs: list[float] = []
-            veto_count = 0
-            abstain_count = 0
-            pass_count = 0
-            sys_fail_count = 0
+    for v in Variant:
+        latencies: list[float] = []
+        tokens_in = 0
+        tokens_out = 0
+        uncached_tokens_in = 0
+        uncached_tokens_out = 0
+        cache_hits = 0
+        fresh_calls = 0
+        schema_failures = 0
+        provider_failures = 0
+        injection_failures = 0
+        unsupported_claims = 0
+        citation_accs: list[float] = []
+        veto_count = 0
+        abstain_count = 0
+        pass_count = 0
+        sys_fail_count = 0
 
-            for idx, row in enumerate(candidates.to_dict(orient="records")):
-                snap = _snapshot_for_candidate(row, idx)
-                state = run_decision_graph(snap, v, provider, cache=cache)
-                verdict = state["final_verdict"]
-                status = state["final_status"]
+        for idx, row in enumerate(candidates.to_dict(orient="records")):
+            snap = _snapshot_for_candidate(row, idx)
+            state = run_decision_graph(snap, v, provider, graph=graph)
+            verdict = state["final_verdict"]
+            status = state["final_status"]
 
-                if verdict == AgentVerdict.PASS:
-                    pass_count += 1
-                    row_copy = dict(row)
-                    row_copy["price_cap"] = float(snap.price_cap)
-                    row_copy["stop_price"] = float(snap.stop_price)
-                    row_copy["gap_shock_price"] = snap.gap_shock_price
-                    variant_rows[v.value].append(row_copy)
-                elif status == "SYSTEM_FAILURE":
-                    sys_fail_count += 1
-                elif verdict == AgentVerdict.VETO:
-                    veto_count += 1
-                else:
-                    abstain_count += 1
+            if verdict == AgentVerdict.PASS:
+                pass_count += 1
+                row_copy = dict(row)
+                row_copy["price_cap"] = float(snap.price_cap)
+                row_copy["stop_price"] = float(snap.stop_price)
+                row_copy["gap_shock_price"] = snap.gap_shock_price
+                variant_rows[v.value].append(row_copy)
+            elif status == "SYSTEM_FAILURE":
+                sys_fail_count += 1
+            elif verdict == AgentVerdict.VETO:
+                veto_count += 1
+            else:
+                abstain_count += 1
 
-                latencies.append(float(state["latency_ms"]))
-                tokens_in += int(state["tokens_in"])
-                tokens_out += int(state["tokens_out"])
-                cache_hits += int(state["cache_hits"])
-                fresh_calls += max(0, len(state["trace_records"]) - int(state["cache_hits"]))
-                for tr in state["trace_records"]:
-                    uncached_tokens_in += int(tr.get("uncached_tokens_in", tr.get("tokens_in", 0)))
-                    uncached_tokens_out += int(
-                        tr.get("uncached_tokens_out", tr.get("tokens_out", 0))
-                    )
-                    ekind = str(tr.get("error_kind", "none"))
-                    if ekind == "injection":
-                        injection_failures += 1
-                    elif ekind == "provider":
-                        provider_failures += 1
-                    elif not tr.get("validation_ok", True):
-                        schema_failures += 1
-                    unsupported_claims += int(tr.get("unsupported_claims", 0))
-                    if tr.get("citation_accuracy") is not None:
-                        citation_accs.append(float(tr["citation_accuracy"]))
+            latencies.append(float(state["latency_ms"]))
+            tokens_in += int(state["tokens_in"])
+            tokens_out += int(state["tokens_out"])
+            cache_hits += int(state["cache_hits"])
+            fresh_calls += max(0, len(state["trace_records"]) - int(state["cache_hits"]))
+            for tr in state["trace_records"]:
+                uncached_tokens_in += int(tr.get("uncached_tokens_in", tr.get("tokens_in", 0)))
+                uncached_tokens_out += int(tr.get("uncached_tokens_out", tr.get("tokens_out", 0)))
+                ekind = str(tr.get("error_kind", "none"))
+                if ekind == "injection":
+                    injection_failures += 1
+                elif ekind == "provider":
+                    provider_failures += 1
+                elif not tr.get("validation_ok", True):
+                    schema_failures += 1
+                unsupported_claims += int(tr.get("unsupported_claims", 0))
+                if tr.get("citation_accuracy") is not None:
+                    citation_accs.append(float(tr["citation_accuracy"]))
 
-                if v in (Variant.B, Variant.C, Variant.D):
-                    decision_records.append(
-                        {
-                            "snapshot_id": snap.snapshot_id,
-                            "session_date": str(row["session_date"]),
-                            "symbol": str(row["symbol"]),
-                            "masked_symbol": snap.masked_symbol,
-                            "variant": v.value,
-                            "verdict": verdict.value,
-                            "status": status,
-                            "model_prob": round(snap.model_prob, 4),
-                            "ref_trade_net_ret_5d": round(float(row["ref_trade_net_ret_5d"]), 6),
-                            "validation_errors": state["validation_errors"],
-                        }
-                    )
-
-            telemetry[v.value] = {
-                "pass_count": pass_count,
-                "veto_count": veto_count,
-                "valid_abstain_count": abstain_count,
-                "system_failure_count": sys_fail_count,
-                "coverage": round(pass_count / max(1, len(candidates)), 4),
-                "citation_accuracy": round(statistics.fmean(citation_accs), 4)
-                if citation_accs
-                else (1.0 if v == Variant.A else None),
-                "schema_failures": schema_failures,
-                "provider_failures": provider_failures,
-                "injection_failures": injection_failures,
-                "unsupported_claims": unsupported_claims,
-                "p50_latency_ms": round(_percentile(latencies, 0.50), 3),
-                "p95_latency_ms": round(_percentile(latencies, 0.95), 3),
-                "tokens_in": tokens_in,
-                "tokens_out": tokens_out,
-                "uncached_tokens_in": uncached_tokens_in,
-                "uncached_tokens_out": uncached_tokens_out,
-                "estimated_cost_usd": 0.0 if provider.name in ("fixture", "ollama") else None,
-                "cache_hits": cache_hits,
-                "fresh_calls": fresh_calls,
-            }
-
-        # Restrict backtest bars strictly to bt_dates (identical window with B&H, zero holdout!).
-        bt_bars = bars_df[bars_df["session_date"].astype(str).isin(set(bt_dates))].copy()
-
-        def _bt_for_rows(
-            rows: list[dict[str, Any]], sched: Any = DEFAULT_NSE_DELIVERY_FEES
-        ) -> BacktestResult:
-            cdf = (
-                pd.DataFrame(rows)
-                if rows
-                else pd.DataFrame(
-                    columns=["symbol", "session_date", "model_prob", "price_cap", "stop_price"]
-                )
-            )
-            return run_portfolio_backtest(bt_bars, cdf, fee_schedule=sched)
-
-        bt_results = {v.value: _bt_for_rows(variant_rows[v.value]) for v in Variant}
-        bt_doubled = _bt_for_rows(
-            variant_rows[Variant.D.value], sched=doubled_friction(DEFAULT_NSE_DELIVERY_FEES)
-        )
-
-        # Exposure-matched predeclared random-filter baseline (same pass count as Variant D).
-        rng = random.Random(seed)
-        all_a_rows = variant_rows[Variant.A.value]
-        k_rand = min(len(all_a_rows), len(variant_rows[Variant.D.value]))
-        rand_indices = set(rng.sample(range(len(all_a_rows)), k=k_rand)) if k_rand > 0 else set()
-        rand_rows = [r for i, r in enumerate(all_a_rows) if i in rand_indices]
-        bt_random = _bt_for_rows(rand_rows)
-
-        # Paired moving-block bootstrap CIs on aligned trading dates.
-        _, diff_db = _align_returns(bt_results["D"], bt_results["B"])
-        _, diff_dc = _align_returns(bt_results["D"], bt_results["C"])
-        ci_db = paired_moving_block_bootstrap(
-            diff_db, block_length=block_length, n_boot=n_boot, seed=seed
-        )
-        ci_dc = paired_moving_block_bootstrap(
-            diff_dc, block_length=block_length, n_boot=n_boot, seed=seed
-        )
-
-        # Candidate-level disagreements & avoided losses / missed winners (D vs B and D vs A).
-        by_snap: dict[str, dict[str, dict[str, Any]]] = {}
-        for rec in decision_records:
-            by_snap.setdefault(rec["snapshot_id"], {})[rec["variant"]] = rec
-        disagreements: list[dict[str, Any]] = []
-        avoided_losses = 0
-        missed_winners = 0
-        debate_hurt = 0
-        for snap_id, vmap in sorted(by_snap.items()):
-            rec_b = vmap.get("B")
-            rec_d = vmap.get("D")
-            if rec_d is None:
-                continue
-            ref_ret = float(rec_d["ref_trade_net_ret_5d"])
-            if rec_d["verdict"] != "PASS" and rec_d["status"] != "SYSTEM_FAILURE":
-                if ref_ret < 0:
-                    avoided_losses += 1
-                elif ref_ret > 0:
-                    missed_winners += 1
-            if rec_b and rec_b["verdict"] != rec_d["verdict"]:
-                impact = "neutral"
-                if rec_d["verdict"] != "PASS" and rec_b["verdict"] == "PASS" and ref_ret < 0:
-                    impact = "helped_avoid_loss"
-                elif rec_d["verdict"] != "PASS" and rec_b["verdict"] == "PASS" and ref_ret > 0:
-                    impact = "hurt_missed_winner"
-                    debate_hurt += 1
-                elif rec_d["verdict"] == "PASS" and rec_b["verdict"] != "PASS" and ref_ret < 0:
-                    impact = "hurt_took_loss"
-                    debate_hurt += 1
-                elif rec_d["verdict"] == "PASS" and rec_b["verdict"] != "PASS" and ref_ret > 0:
-                    impact = "helped_took_winner"
-                disagreements.append(
+            if v in (Variant.B, Variant.C, Variant.D):
+                decision_records.append(
                     {
-                        "snapshot_id": snap_id,
-                        "session_date": rec_d["session_date"],
-                        "masked_symbol": rec_d["masked_symbol"],
-                        "b_verdict": rec_b["verdict"],
-                        "d_verdict": rec_d["verdict"],
-                        "ref_trade_net_ret_5d": ref_ret,
-                        "impact": impact,
-                        "is_synthetic": True,
+                        "snapshot_id": snap.snapshot_id,
+                        "session_date": str(row["session_date"]),
+                        "symbol": str(row["symbol"]),
+                        "masked_symbol": snap.masked_symbol,
+                        "variant": v.value,
+                        "verdict": verdict.value,
+                        "status": status,
+                        "model_prob": round(snap.model_prob or 0.0, 4),
+                        "ref_trade_net_ret_5d": round(float(row["ref_trade_net_ret_5d"]), 6),
+                        "validation_errors": state["validation_errors"],
                     }
                 )
 
-        # Incremental count honesty (avoid misleading cost-per-improvement ratios).
-        delta_correct = avoided_losses - missed_winners
-        b_vs_d_changed = len(disagreements)
+        telemetry[v.value] = {
+            "pass_count": pass_count,
+            "veto_count": veto_count,
+            "valid_abstain_count": abstain_count,
+            "system_failure_count": sys_fail_count,
+            "coverage": round(pass_count / max(1, len(candidates)), 4),
+            "citation_accuracy": round(statistics.fmean(citation_accs), 4)
+            if citation_accs
+            else (1.0 if v == Variant.A else None),
+            "schema_failures": schema_failures,
+            "provider_failures": provider_failures,
+            "injection_failures": injection_failures,
+            "unsupported_claims": unsupported_claims,
+            "p50_latency_ms": round(_percentile(latencies, 0.50), 3),
+            "p95_latency_ms": round(_percentile(latencies, 0.95), 3),
+            "tokens_in": tokens_in,
+            "tokens_out": tokens_out,
+            "uncached_tokens_in": uncached_tokens_in,
+            "uncached_tokens_out": uncached_tokens_out,
+            "estimated_cost_usd": 0.0 if provider.name in ("fixture", "ollama") else None,
+            "cache_hits": cache_hits,
+            "fresh_calls": fresh_calls,
+        }
 
-        _, peak_bytes = tracemalloc.get_traced_memory()
-    finally:
-        tracemalloc.stop()
+    # Restrict backtest bars strictly to bt_dates (identical window with B&H, zero holdout!).
+    bt_bars = bars_df[bars_df["session_date"].astype(str).isin(set(bt_dates))].copy()
+
+    def _bt_for_rows(
+        rows: list[dict[str, Any]], sched: Any = DEFAULT_NSE_DELIVERY_FEES
+    ) -> BacktestResult:
+        cdf = (
+            pd.DataFrame(rows)
+            if rows
+            else pd.DataFrame(
+                columns=["symbol", "session_date", "model_prob", "price_cap", "stop_price"]
+            )
+        )
+        return run_portfolio_backtest(bt_bars, cdf, fee_schedule=sched)
+
+    bt_results = {v.value: _bt_for_rows(variant_rows[v.value]) for v in Variant}
+    bt_doubled = _bt_for_rows(
+        variant_rows[Variant.D.value], sched=doubled_friction(DEFAULT_NSE_DELIVERY_FEES)
+    )
+
+    # Exposure-matched predeclared random-filter baseline (same pass count as Variant D).
+    rng = random.Random(seed)
+    all_a_rows = variant_rows[Variant.A.value]
+    k_rand = min(len(all_a_rows), len(variant_rows[Variant.D.value]))
+    rand_indices = set(rng.sample(range(len(all_a_rows)), k=k_rand)) if k_rand > 0 else set()
+    rand_rows = [r for i, r in enumerate(all_a_rows) if i in rand_indices]
+    bt_random = _bt_for_rows(rand_rows)
+
+    # Paired moving-block bootstrap CIs on aligned trading dates.
+    _, diff_db = _align_returns(bt_results["D"], bt_results["B"])
+    _, diff_dc = _align_returns(bt_results["D"], bt_results["C"])
+    ci_db = paired_moving_block_bootstrap(
+        diff_db, block_length=block_length, n_boot=n_boot, seed=seed
+    )
+    ci_dc = paired_moving_block_bootstrap(
+        diff_dc, block_length=block_length, n_boot=n_boot, seed=seed
+    )
+
+    # Candidate-level disagreements & avoided losses / missed winners (D vs B and D vs A).
+    by_snap: dict[str, dict[str, dict[str, Any]]] = {}
+    for rec in decision_records:
+        by_snap.setdefault(rec["snapshot_id"], {})[rec["variant"]] = rec
+    disagreements: list[dict[str, Any]] = []
+    avoided_losses = 0
+    missed_winners = 0
+    debate_hurt = 0
+    for snap_id, vmap in sorted(by_snap.items()):
+        rec_b = vmap.get("B")
+        rec_d = vmap.get("D")
+        if rec_d is None:
+            continue
+        ref_ret = float(rec_d["ref_trade_net_ret_5d"])
+        if rec_d["verdict"] != "PASS" and rec_d["status"] != "SYSTEM_FAILURE":
+            if ref_ret < 0:
+                avoided_losses += 1
+            elif ref_ret > 0:
+                missed_winners += 1
+        if rec_b and rec_b["verdict"] != rec_d["verdict"]:
+            impact = "neutral"
+            if rec_d["verdict"] != "PASS" and rec_b["verdict"] == "PASS" and ref_ret < 0:
+                impact = "helped_avoid_loss"
+            elif rec_d["verdict"] != "PASS" and rec_b["verdict"] == "PASS" and ref_ret > 0:
+                impact = "hurt_missed_winner"
+                debate_hurt += 1
+            elif rec_d["verdict"] == "PASS" and rec_b["verdict"] != "PASS" and ref_ret < 0:
+                impact = "hurt_took_loss"
+                debate_hurt += 1
+            elif rec_d["verdict"] == "PASS" and rec_b["verdict"] != "PASS" and ref_ret > 0:
+                impact = "helped_took_winner"
+            disagreements.append(
+                {
+                    "snapshot_id": snap_id,
+                    "session_date": rec_d["session_date"],
+                    "masked_symbol": rec_d["masked_symbol"],
+                    "b_verdict": rec_b["verdict"],
+                    "d_verdict": rec_d["verdict"],
+                    "ref_trade_net_ret_5d": ref_ret,
+                    "impact": impact,
+                    "is_synthetic": True,
+                }
+            )
+
+    # Incremental count honesty (avoid misleading cost-per-improvement ratios).
+    delta_correct = avoided_losses - missed_winners
+    b_vs_d_changed = len(disagreements)
 
     report: dict[str, Any] = {
         "schema_version": "1.0.0",
@@ -558,7 +582,7 @@ def run_experiment(
             "n_boot": n_boot,
             "risk_free_annual": 0.06,
             "sessions_per_year": 252,
-            "peak_ram_mb": round(peak_bytes / (1024 * 1024), 2),
+            "peak_ram_mb": round(_peak_ram_mb(), 2),
         },
         "model_baselines": wf["model_metrics"],
         "variants": {k: _bt_summary(v) for k, v in bt_results.items()},

@@ -765,6 +765,171 @@ input[type="number"] {
   gap: 8px;
 }
 
+/* Market study */
+.study-lead {
+  margin: 0 0 14px;
+  max-width: 66ch;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.study-stat {
+  margin-top: 4px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.study-stat small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.study-figure {
+  margin: 0;
+}
+
+.study-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.study-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.study-tip {
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg-sunken);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.study-tip .swatch {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.study-details summary {
+  width: fit-content;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.study-pair {
+  gap: 12px;
+}
+
+.study-ladder,
+.study-ranges {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.study-ladder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.study-ladder-bar {
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+}
+
+.study-ranges {
+  gap: 18px;
+}
+
+.study-range-text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.study-range {
+  position: relative;
+  height: 14px;
+  margin-top: 6px;
+}
+
+.study-range span {
+  position: absolute;
+}
+
+.study-range-line {
+  top: 6px;
+  height: 2px;
+  background: var(--slate-blue);
+}
+
+.study-range-dot {
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--text-bone);
+  box-shadow: 0 0 0 2px var(--bg-elevated);
+}
+
+.study-range-zero {
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--text-muted);
+}
+
+.study-range-axis {
+  position: relative;
+  height: 14px;
+  margin-top: -10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.study-range-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.study-range-axis .study-range-behind {
+  left: 0;
+  transform: none;
+}
+
+.study-range-axis .study-range-ahead {
+  right: 0;
+  transform: none;
+}
+
+.study-notes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  max-width: 90ch;
+  font-size: 13px;
+}
+
 @media (max-width: 960px) {
   .grid-5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));

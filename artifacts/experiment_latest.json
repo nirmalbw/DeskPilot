@@ -1,0 +1,2931 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-29T12:38:13.943604+00:00",
+  "is_synthetic": true,
+  "provider_name": "fixture",
+  "provider_label": "FIXTURE_REPLAY (simulated deterministic agent responses \u2014 local LLM run pending)",
+  "is_simulated": true,
+  "disclaimer": "Synthetic daily bars and simulated agent outputs are used for reproducible pipeline verification. Never present synthetic returns as real market returns. Real-money execution is disabled.",
+  "manifest": {
+    "seed": 42,
+    "code_revision": "3d5c6e7",
+    "uv_lock_sha256": "5751773a749e3b6614814277fbb733eab9f3fd29a5e150f0ad2674b5b0d7c93b",
+    "dataset_sha256": "06a089cedd39bf6506625b959c3a4b5489bcdd6a56a1570e223155931042b8ff",
+    "window_start": "2025-07-22",
+    "window_end": "2025-09-15",
+    "window_days": 40,
+    "bt_start": "2025-07-22",
+    "bt_end": "2025-09-23",
+    "bt_days": 46,
+    "holdout_start": "2025-09-24",
+    "holdout_overlap_days": 0,
+    "prob_threshold": 0.45,
+    "candidate_count": 32,
+    "block_length": 5,
+    "block_length_rationale": "Matches the 5-session holding horizon overlap.",
+    "n_boot": 2000,
+    "risk_free_annual": 0.06,
+    "sessions_per_year": 252,
+    "peak_ram_mb": 227.78
+  },
+  "model_baselines": {
+    "constant": {
+      "n_obs": 564,
+      "brier_score": 0.24864031923746188,
+      "reliability_bins": [
+        {
+          "bin_index": 1,
+          "bin_low": 0.2,
+          "bin_high": 0.4,
+          "count": 114,
+          "mean_prob": 0.3972746331236897,
+          "empirical_rate": 0.6666666666666666
+        },
+        {
+          "bin_index": 2,
+          "bin_low": 0.4,
+          "bin_high": 0.6,
+          "count": 450,
+          "mean_prob": 0.4359759742136847,
+          "empirical_rate": 0.3688888888888889
+        }
+      ]
+    },
+    "momentum_rule": {
+      "n_obs": 564,
+      "brier_score": 0.2513787058198765,
+      "reliability_bins": [
+        {
+          "bin_index": 1,
+          "bin_low": 0.2,
+          "bin_high": 0.4,
+          "count": 266,
+          "mean_prob": 0.3346405999691418,
+          "empirical_rate": 0.38721804511278196
+        },
+        {
+          "bin_index": 2,
+          "bin_low": 0.4,
+          "bin_high": 0.6,
+          "count": 279,
+          "mean_prob": 0.47695796992185163,
+          "empirical_rate": 0.46953405017921146
+        },
+        {
+          "bin_index": 3,
+          "bin_low": 0.6,
+          "bin_high": 0.8,
+          "count": 19,
+          "mean_prob": 0.6567601878268964,
+          "empirical_rate": 0.42105263157894735
+        }
+      ]
+    },
+    "logistic": {
+      "n_obs": 564,
+      "brier_score": 0.2787996123818174,
+      "reliability_bins": [
+        {
+          "bin_index": 0,
+          "bin_low": 0.0,
+          "bin_high": 0.2,
+          "count": 19,
+          "mean_prob": 0.14891387587334587,
+          "empirical_rate": 0.631578947368421
+        },
+        {
+          "bin_index": 1,
+          "bin_low": 0.2,
+          "bin_high": 0.4,
+          "count": 160,
+          "mean_prob": 0.32332709339539656,
+          "empirical_rate": 0.44375
+        },
+        {
+          "bin_index": 2,
+          "bin_low": 0.4,
+          "bin_high": 0.6,
+          "count": 288,
+          "mean_prob": 0.49424188994107016,
+          "empirical_rate": 0.4201388888888889
+        },
+        {
+          "bin_index": 3,
+          "bin_low": 0.6,
+          "bin_high": 0.8,
+          "count": 89,
+          "mean_prob": 0.6704788281004828,
+          "empirical_rate": 0.39325842696629215
+        },
+        {
+          "bin_index": 4,
+          "bin_low": 0.8,
+          "bin_high": 1.0,
+          "count": 8,
+          "mean_prob": 0.839269850543611,
+          "empirical_rate": 0.375
+        }
+      ]
+    },
+    "hist_gb": {
+      "n_obs": 564,
+      "brier_score": 0.2687560815436757,
+      "reliability_bins": [
+        {
+          "bin_index": 0,
+          "bin_low": 0.0,
+          "bin_high": 0.2,
+          "count": 26,
+          "mean_prob": 0.1332986367008805,
+          "empirical_rate": 0.5384615384615384
+        },
+        {
+          "bin_index": 1,
+          "bin_low": 0.2,
+          "bin_high": 0.4,
+          "count": 113,
+          "mean_prob": 0.31458730961278525,
+          "empirical_rate": 0.3805309734513274
+        },
+        {
+          "bin_index": 2,
+          "bin_low": 0.4,
+          "bin_high": 0.6,
+          "count": 233,
+          "mean_prob": 0.5050271035358274,
+          "empirical_rate": 0.34763948497854075
+        },
+        {
+          "bin_index": 3,
+          "bin_low": 0.6,
+          "bin_high": 0.8,
+          "count": 154,
+          "mean_prob": 0.7008064635687926,
+          "empirical_rate": 0.5454545454545454
+        },
+        {
+          "bin_index": 4,
+          "bin_low": 0.8,
+          "bin_high": 1.0,
+          "count": 38,
+          "mean_prob": 0.830887176883763,
+          "empirical_rate": 0.5263157894736842
+        }
+      ]
+    }
+  },
+  "variants": {
+    "A": {
+      "equity_curve": [
+        {
+          "session_date": "2025-07-22",
+          "equity": 100000.0,
+          "cash": 100000.0,
+          "drawdown": 0.0,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-07-23",
+          "equity": 99980.08,
+          "cash": 90325.6,
+          "drawdown": 0.000199,
+          "exposure": 9654.48
+        },
+        {
+          "session_date": "2025-07-24",
+          "equity": 100057.66,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 9732.06
+        },
+        {
+          "session_date": "2025-07-25",
+          "equity": 100137.94,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 9812.34
+        },
+        {
+          "session_date": "2025-07-28",
+          "equity": 100400.92,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 10075.32
+        },
+        {
+          "session_date": "2025-07-29",
+          "equity": 100434.4,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 10108.8
+        },
+        {
+          "session_date": "2025-07-30",
+          "equity": 100441.32,
+          "cash": 90837.85,
+          "drawdown": 0.0,
+          "exposure": 9603.47
+        },
+        {
+          "session_date": "2025-07-31",
+          "equity": 100592.28,
+          "cash": 90837.85,
+          "drawdown": 0.0,
+          "exposure": 9754.43
+        },
+        {
+          "session_date": "2025-08-01",
+          "equity": 100516.8,
+          "cash": 90837.85,
+          "drawdown": 0.00075,
+          "exposure": 9678.95
+        },
+        {
+          "session_date": "2025-08-04",
+          "equity": 100390.66,
+          "cash": 90837.85,
+          "drawdown": 0.002004,
+          "exposure": 9552.81
+        },
+        {
+          "session_date": "2025-08-05",
+          "equity": 100133.62,
+          "cash": 90837.85,
+          "drawdown": 0.00456,
+          "exposure": 9295.77
+        },
+        {
+          "session_date": "2025-08-06",
+          "equity": 100026.75,
+          "cash": 90092.92,
+          "drawdown": 0.005622,
+          "exposure": 9933.83
+        },
+        {
+          "session_date": "2025-08-07",
+          "equity": 100049.35,
+          "cash": 90092.92,
+          "drawdown": 0.005397,
+          "exposure": 9956.43
+        },
+        {
+          "session_date": "2025-08-08",
+          "equity": 100048.22,
+          "cash": 90092.92,
+          "drawdown": 0.005409,
+          "exposure": 9955.3
+        },
+        {
+          "session_date": "2025-08-11",
+          "equity": 99677.68,
+          "cash": 99677.68,
+          "drawdown": 0.009092,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-12",
+          "equity": 99340.68,
+          "cash": 99340.68,
+          "drawdown": 0.012442,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-13",
+          "equity": 99008.77,
+          "cash": 99008.77,
+          "drawdown": 0.015742,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-14",
+          "equity": 98924.06,
+          "cash": 89296.46,
+          "drawdown": 0.016584,
+          "exposure": 9627.6
+        },
+        {
+          "session_date": "2025-08-15",
+          "equity": 98979.4,
+          "cash": 79506.2,
+          "drawdown": 0.016034,
+          "exposure": 19473.2
+        },
+        {
+          "session_date": "2025-08-18",
+          "equity": 98520.04,
+          "cash": 88848.76,
+          "drawdown": 0.0206,
+          "exposure": 9671.28
+        },
+        {
+          "session_date": "2025-08-19",
+          "equity": 98466.29,
+          "cash": 79181.31,
+          "drawdown": 0.021135,
+          "exposure": 19284.98
+        },
+        {
+          "session_date": "2025-08-20",
+          "equity": 98177.92,
+          "cash": 88589.24,
+          "drawdown": 0.024001,
+          "exposure": 9588.68
+        },
+        {
+          "session_date": "2025-08-21",
+          "equity": 98343.12,
+          "cash": 88589.24,
+          "drawdown": 0.022359,
+          "exposure": 9753.88
+        },
+        {
+          "session_date": "2025-08-22",
+          "equity": 98423.53,
+          "cash": 88539.85,
+          "drawdown": 0.02156,
+          "exposure": 9883.68
+        },
+        {
+          "session_date": "2025-08-25",
+          "equity": 98355.09,
+          "cash": 88539.85,
+          "drawdown": 0.02224,
+          "exposure": 9815.24
+        },
+        {
+          "session_date": "2025-08-26",
+          "equity": 98612.33,
+          "cash": 88539.85,
+          "drawdown": 0.019683,
+          "exposure": 10072.48
+        },
+        {
+          "session_date": "2025-08-27",
+          "equity": 98540.35,
+          "cash": 88539.85,
+          "drawdown": 0.020398,
+          "exposure": 10000.5
+        },
+        {
+          "session_date": "2025-08-28",
+          "equity": 98590.77,
+          "cash": 78985.07,
+          "drawdown": 0.019897,
+          "exposure": 19605.7
+        },
+        {
+          "session_date": "2025-08-29",
+          "equity": 98588.31,
+          "cash": 89024.11,
+          "drawdown": 0.019922,
+          "exposure": 9564.2
+        },
+        {
+          "session_date": "2025-09-01",
+          "equity": 98777.69,
+          "cash": 89024.11,
+          "drawdown": 0.018039,
+          "exposure": 9753.58
+        },
+        {
+          "session_date": "2025-09-02",
+          "equity": 98849.77,
+          "cash": 89024.11,
+          "drawdown": 0.017323,
+          "exposure": 9825.66
+        },
+        {
+          "session_date": "2025-09-03",
+          "equity": 98903.49,
+          "cash": 89024.11,
+          "drawdown": 0.016788,
+          "exposure": 9879.38
+        },
+        {
+          "session_date": "2025-09-04",
+          "equity": 98888.87,
+          "cash": 98888.87,
+          "drawdown": 0.016934,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-05",
+          "equity": 98888.87,
+          "cash": 98888.87,
+          "drawdown": 0.016934,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-08",
+          "equity": 98888.87,
+          "cash": 98888.87,
+          "drawdown": 0.016934,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-09",
+          "equity": 98888.87,
+          "cash": 98888.87,
+          "drawdown": 0.016934,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-10",
+          "equity": 98888.87,
+          "cash": 98888.87,
+          "drawdown": 0.016934,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-11",
+          "equity": 98888.87,
+          "cash": 98888.87,
+          "drawdown": 0.016934,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-12",
+          "equity": 98888.87,
+          "cash": 98888.87,
+          "drawdown": 0.016934,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-15",
+          "equity": 98888.87,
+          "cash": 98888.87,
+          "drawdown": 0.016934,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-16",
+          "equity": 99060.02,
+          "cash": 89292.86,
+          "drawdown": 0.015232,
+          "exposure": 9767.16
+        },
+        {
+          "session_date": "2025-09-17",
+          "equity": 98798.2,
+          "cash": 89292.86,
+          "drawdown": 0.017835,
+          "exposure": 9505.34
+        },
+        {
+          "session_date": "2025-09-18",
+          "equity": 99055.6,
+          "cash": 89292.86,
+          "drawdown": 0.015276,
+          "exposure": 9762.74
+        },
+        {
+          "session_date": "2025-09-19",
+          "equity": 98910.65,
+          "cash": 89292.86,
+          "drawdown": 0.016717,
+          "exposure": 9617.79
+        },
+        {
+          "session_date": "2025-09-22",
+          "equity": 98867.62,
+          "cash": 89292.86,
+          "drawdown": 0.017145,
+          "exposure": 9574.76
+        },
+        {
+          "session_date": "2025-09-23",
+          "equity": 98854.63,
+          "cash": 98854.63,
+          "drawdown": 0.017274,
+          "exposure": 0.0
+        }
+      ],
+      "daily_returns": [
+        0.0,
+        -0.0001992,
+        0.00077595,
+        0.00080234,
+        0.00262618,
+        0.00033346,
+        6.89e-05,
+        0.00150297,
+        -0.00075036,
+        -0.00125491,
+        -0.0025604,
+        -0.00106727,
+        0.00022594,
+        -1.129e-05,
+        -0.00370361,
+        -0.0033809,
+        -0.00334113,
+        -0.00085558,
+        0.00055942,
+        -0.00464097,
+        -0.00054557,
+        -0.00292862,
+        0.00168266,
+        0.00081765,
+        -0.00069536,
+        0.00261542,
+        -0.00072993,
+        0.00051167,
+        -2.495e-05,
+        0.00192092,
+        0.00072972,
+        0.00054345,
+        -0.00014782,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.00173073,
+        -0.00264304,
+        0.00260531,
+        -0.00146332,
+        -0.00043504,
+        -0.00013139
+      ],
+      "metrics": {
+        "total_return": -0.011453699999999234,
+        "mean_daily_return": -0.0002490865932605921,
+        "annualized_return": -0.061158361529094374,
+        "annualized_vol": 0.025990974415345144,
+        "sharpe": -4.723555936755706,
+        "max_drawdown": 0.02400144424601949,
+        "n_sessions": 46.0,
+        "turnover": 2.13,
+        "avg_exposure_fraction": 0.076916,
+        "fill_rate": 0.34375,
+        "skipped_entries": 21,
+        "trade_count": 11,
+        "candidate_count": 32,
+        "reconciliation_error_inr": 0.0
+      }
+    },
+    "B": {
+      "equity_curve": [
+        {
+          "session_date": "2025-07-22",
+          "equity": 100000.0,
+          "cash": 100000.0,
+          "drawdown": 0.0,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-07-23",
+          "equity": 99980.08,
+          "cash": 90325.6,
+          "drawdown": 0.000199,
+          "exposure": 9654.48
+        },
+        {
+          "session_date": "2025-07-24",
+          "equity": 100057.66,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 9732.06
+        },
+        {
+          "session_date": "2025-07-25",
+          "equity": 100137.94,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 9812.34
+        },
+        {
+          "session_date": "2025-07-28",
+          "equity": 100400.92,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 10075.32
+        },
+        {
+          "session_date": "2025-07-29",
+          "equity": 100434.4,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 10108.8
+        },
+        {
+          "session_date": "2025-07-30",
+          "equity": 100441.32,
+          "cash": 90837.85,
+          "drawdown": 0.0,
+          "exposure": 9603.47
+        },
+        {
+          "session_date": "2025-07-31",
+          "equity": 100592.28,
+          "cash": 90837.85,
+          "drawdown": 0.0,
+          "exposure": 9754.43
+        },
+        {
+          "session_date": "2025-08-01",
+          "equity": 100516.8,
+          "cash": 90837.85,
+          "drawdown": 0.00075,
+          "exposure": 9678.95
+        },
+        {
+          "session_date": "2025-08-04",
+          "equity": 100390.66,
+          "cash": 90837.85,
+          "drawdown": 0.002004,
+          "exposure": 9552.81
+        },
+        {
+          "session_date": "2025-08-05",
+          "equity": 100133.62,
+          "cash": 90837.85,
+          "drawdown": 0.00456,
+          "exposure": 9295.77
+        },
+        {
+          "session_date": "2025-08-06",
+          "equity": 100026.75,
+          "cash": 90092.92,
+          "drawdown": 0.005622,
+          "exposure": 9933.83
+        },
+        {
+          "session_date": "2025-08-07",
+          "equity": 100049.35,
+          "cash": 90092.92,
+          "drawdown": 0.005397,
+          "exposure": 9956.43
+        },
+        {
+          "session_date": "2025-08-08",
+          "equity": 100048.22,
+          "cash": 90092.92,
+          "drawdown": 0.005409,
+          "exposure": 9955.3
+        },
+        {
+          "session_date": "2025-08-11",
+          "equity": 99677.68,
+          "cash": 99677.68,
+          "drawdown": 0.009092,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-12",
+          "equity": 99340.68,
+          "cash": 99340.68,
+          "drawdown": 0.012442,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-13",
+          "equity": 99008.77,
+          "cash": 99008.77,
+          "drawdown": 0.015742,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-14",
+          "equity": 98924.06,
+          "cash": 89296.46,
+          "drawdown": 0.016584,
+          "exposure": 9627.6
+        },
+        {
+          "session_date": "2025-08-15",
+          "equity": 98979.4,
+          "cash": 79506.2,
+          "drawdown": 0.016034,
+          "exposure": 19473.2
+        },
+        {
+          "session_date": "2025-08-18",
+          "equity": 98520.04,
+          "cash": 88848.76,
+          "drawdown": 0.0206,
+          "exposure": 9671.28
+        },
+        {
+          "session_date": "2025-08-19",
+          "equity": 98466.29,
+          "cash": 79181.31,
+          "drawdown": 0.021135,
+          "exposure": 19284.98
+        },
+        {
+          "session_date": "2025-08-20",
+          "equity": 98177.92,
+          "cash": 88589.24,
+          "drawdown": 0.024001,
+          "exposure": 9588.68
+        },
+        {
+          "session_date": "2025-08-21",
+          "equity": 98343.12,
+          "cash": 88589.24,
+          "drawdown": 0.022359,
+          "exposure": 9753.88
+        },
+        {
+          "session_date": "2025-08-22",
+          "equity": 98423.53,
+          "cash": 88539.85,
+          "drawdown": 0.02156,
+          "exposure": 9883.68
+        },
+        {
+          "session_date": "2025-08-25",
+          "equity": 98355.09,
+          "cash": 88539.85,
+          "drawdown": 0.02224,
+          "exposure": 9815.24
+        },
+        {
+          "session_date": "2025-08-26",
+          "equity": 98612.33,
+          "cash": 88539.85,
+          "drawdown": 0.019683,
+          "exposure": 10072.48
+        },
+        {
+          "session_date": "2025-08-27",
+          "equity": 98540.35,
+          "cash": 88539.85,
+          "drawdown": 0.020398,
+          "exposure": 10000.5
+        },
+        {
+          "session_date": "2025-08-28",
+          "equity": 98657.17,
+          "cash": 88539.85,
+          "drawdown": 0.019237,
+          "exposure": 10117.32
+        },
+        {
+          "session_date": "2025-08-29",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-01",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-02",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-03",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-04",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-05",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-08",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-09",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-10",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-11",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-12",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-15",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-16",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-17",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-18",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-19",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-22",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-23",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        }
+      ],
+      "daily_returns": [
+        0.0,
+        -0.0001992,
+        0.00077595,
+        0.00080234,
+        0.00262618,
+        0.00033346,
+        6.89e-05,
+        0.00150297,
+        -0.00075036,
+        -0.00125491,
+        -0.0025604,
+        -0.00106727,
+        0.00022594,
+        -1.129e-05,
+        -0.00370361,
+        -0.0033809,
+        -0.00334113,
+        -0.00085558,
+        0.00055942,
+        -0.00464097,
+        -0.00054557,
+        -0.00292862,
+        0.00168266,
+        0.00081765,
+        -0.00069536,
+        0.00261542,
+        -0.00072993,
+        0.0011855,
+        -0.00079345,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metrics": {
+        "total_return": -0.014211099999999255,
+        "mean_daily_return": -0.0003100471385909049,
+        "annualized_return": -0.0754152789654361,
+        "annualized_vol": 0.023328140808611876,
+        "sharpe": -5.921255365276041,
+        "max_drawdown": 0.02400144424601949,
+        "n_sessions": 46.0,
+        "turnover": 1.74,
+        "avg_exposure_fraction": 0.055638,
+        "fill_rate": 0.409091,
+        "skipped_entries": 13,
+        "trade_count": 9,
+        "candidate_count": 22,
+        "reconciliation_error_inr": 0.0
+      }
+    },
+    "C": {
+      "equity_curve": [
+        {
+          "session_date": "2025-07-22",
+          "equity": 100000.0,
+          "cash": 100000.0,
+          "drawdown": 0.0,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-07-23",
+          "equity": 99980.08,
+          "cash": 90325.6,
+          "drawdown": 0.000199,
+          "exposure": 9654.48
+        },
+        {
+          "session_date": "2025-07-24",
+          "equity": 100057.66,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 9732.06
+        },
+        {
+          "session_date": "2025-07-25",
+          "equity": 100137.94,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 9812.34
+        },
+        {
+          "session_date": "2025-07-28",
+          "equity": 100400.92,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 10075.32
+        },
+        {
+          "session_date": "2025-07-29",
+          "equity": 100434.4,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 10108.8
+        },
+        {
+          "session_date": "2025-07-30",
+          "equity": 100441.32,
+          "cash": 90837.85,
+          "drawdown": 0.0,
+          "exposure": 9603.47
+        },
+        {
+          "session_date": "2025-07-31",
+          "equity": 100592.28,
+          "cash": 90837.85,
+          "drawdown": 0.0,
+          "exposure": 9754.43
+        },
+        {
+          "session_date": "2025-08-01",
+          "equity": 100516.8,
+          "cash": 90837.85,
+          "drawdown": 0.00075,
+          "exposure": 9678.95
+        },
+        {
+          "session_date": "2025-08-04",
+          "equity": 100390.66,
+          "cash": 90837.85,
+          "drawdown": 0.002004,
+          "exposure": 9552.81
+        },
+        {
+          "session_date": "2025-08-05",
+          "equity": 100133.62,
+          "cash": 90837.85,
+          "drawdown": 0.00456,
+          "exposure": 9295.77
+        },
+        {
+          "session_date": "2025-08-06",
+          "equity": 100026.75,
+          "cash": 90092.92,
+          "drawdown": 0.005622,
+          "exposure": 9933.83
+        },
+        {
+          "session_date": "2025-08-07",
+          "equity": 100049.35,
+          "cash": 90092.92,
+          "drawdown": 0.005397,
+          "exposure": 9956.43
+        },
+        {
+          "session_date": "2025-08-08",
+          "equity": 100048.22,
+          "cash": 90092.92,
+          "drawdown": 0.005409,
+          "exposure": 9955.3
+        },
+        {
+          "session_date": "2025-08-11",
+          "equity": 99677.68,
+          "cash": 99677.68,
+          "drawdown": 0.009092,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-12",
+          "equity": 99340.68,
+          "cash": 99340.68,
+          "drawdown": 0.012442,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-13",
+          "equity": 99008.77,
+          "cash": 99008.77,
+          "drawdown": 0.015742,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-14",
+          "equity": 98924.06,
+          "cash": 89296.46,
+          "drawdown": 0.016584,
+          "exposure": 9627.6
+        },
+        {
+          "session_date": "2025-08-15",
+          "equity": 98979.4,
+          "cash": 79506.2,
+          "drawdown": 0.016034,
+          "exposure": 19473.2
+        },
+        {
+          "session_date": "2025-08-18",
+          "equity": 98520.04,
+          "cash": 88848.76,
+          "drawdown": 0.0206,
+          "exposure": 9671.28
+        },
+        {
+          "session_date": "2025-08-19",
+          "equity": 98466.29,
+          "cash": 79181.31,
+          "drawdown": 0.021135,
+          "exposure": 19284.98
+        },
+        {
+          "session_date": "2025-08-20",
+          "equity": 98177.92,
+          "cash": 88589.24,
+          "drawdown": 0.024001,
+          "exposure": 9588.68
+        },
+        {
+          "session_date": "2025-08-21",
+          "equity": 98343.12,
+          "cash": 88589.24,
+          "drawdown": 0.022359,
+          "exposure": 9753.88
+        },
+        {
+          "session_date": "2025-08-22",
+          "equity": 98423.53,
+          "cash": 88539.85,
+          "drawdown": 0.02156,
+          "exposure": 9883.68
+        },
+        {
+          "session_date": "2025-08-25",
+          "equity": 98355.09,
+          "cash": 88539.85,
+          "drawdown": 0.02224,
+          "exposure": 9815.24
+        },
+        {
+          "session_date": "2025-08-26",
+          "equity": 98612.33,
+          "cash": 88539.85,
+          "drawdown": 0.019683,
+          "exposure": 10072.48
+        },
+        {
+          "session_date": "2025-08-27",
+          "equity": 98540.35,
+          "cash": 88539.85,
+          "drawdown": 0.020398,
+          "exposure": 10000.5
+        },
+        {
+          "session_date": "2025-08-28",
+          "equity": 98657.17,
+          "cash": 88539.85,
+          "drawdown": 0.019237,
+          "exposure": 10117.32
+        },
+        {
+          "session_date": "2025-08-29",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-01",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-02",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-03",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-04",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-05",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-08",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-09",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-10",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-11",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-12",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-15",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-16",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-17",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-18",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-19",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-22",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-23",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        }
+      ],
+      "daily_returns": [
+        0.0,
+        -0.0001992,
+        0.00077595,
+        0.00080234,
+        0.00262618,
+        0.00033346,
+        6.89e-05,
+        0.00150297,
+        -0.00075036,
+        -0.00125491,
+        -0.0025604,
+        -0.00106727,
+        0.00022594,
+        -1.129e-05,
+        -0.00370361,
+        -0.0033809,
+        -0.00334113,
+        -0.00085558,
+        0.00055942,
+        -0.00464097,
+        -0.00054557,
+        -0.00292862,
+        0.00168266,
+        0.00081765,
+        -0.00069536,
+        0.00261542,
+        -0.00072993,
+        0.0011855,
+        -0.00079345,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metrics": {
+        "total_return": -0.014211099999999255,
+        "mean_daily_return": -0.0003100471385909049,
+        "annualized_return": -0.0754152789654361,
+        "annualized_vol": 0.023328140808611876,
+        "sharpe": -5.921255365276041,
+        "max_drawdown": 0.02400144424601949,
+        "n_sessions": 46.0,
+        "turnover": 1.74,
+        "avg_exposure_fraction": 0.055638,
+        "fill_rate": 0.409091,
+        "skipped_entries": 13,
+        "trade_count": 9,
+        "candidate_count": 22,
+        "reconciliation_error_inr": 0.0
+      }
+    },
+    "D": {
+      "equity_curve": [
+        {
+          "session_date": "2025-07-22",
+          "equity": 100000.0,
+          "cash": 100000.0,
+          "drawdown": 0.0,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-07-23",
+          "equity": 99980.08,
+          "cash": 90325.6,
+          "drawdown": 0.000199,
+          "exposure": 9654.48
+        },
+        {
+          "session_date": "2025-07-24",
+          "equity": 100057.66,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 9732.06
+        },
+        {
+          "session_date": "2025-07-25",
+          "equity": 100137.94,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 9812.34
+        },
+        {
+          "session_date": "2025-07-28",
+          "equity": 100400.92,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 10075.32
+        },
+        {
+          "session_date": "2025-07-29",
+          "equity": 100434.4,
+          "cash": 90325.6,
+          "drawdown": 0.0,
+          "exposure": 10108.8
+        },
+        {
+          "session_date": "2025-07-30",
+          "equity": 100441.32,
+          "cash": 90837.85,
+          "drawdown": 0.0,
+          "exposure": 9603.47
+        },
+        {
+          "session_date": "2025-07-31",
+          "equity": 100592.28,
+          "cash": 90837.85,
+          "drawdown": 0.0,
+          "exposure": 9754.43
+        },
+        {
+          "session_date": "2025-08-01",
+          "equity": 100516.8,
+          "cash": 90837.85,
+          "drawdown": 0.00075,
+          "exposure": 9678.95
+        },
+        {
+          "session_date": "2025-08-04",
+          "equity": 100390.66,
+          "cash": 90837.85,
+          "drawdown": 0.002004,
+          "exposure": 9552.81
+        },
+        {
+          "session_date": "2025-08-05",
+          "equity": 100133.62,
+          "cash": 90837.85,
+          "drawdown": 0.00456,
+          "exposure": 9295.77
+        },
+        {
+          "session_date": "2025-08-06",
+          "equity": 100026.75,
+          "cash": 90092.92,
+          "drawdown": 0.005622,
+          "exposure": 9933.83
+        },
+        {
+          "session_date": "2025-08-07",
+          "equity": 100049.35,
+          "cash": 90092.92,
+          "drawdown": 0.005397,
+          "exposure": 9956.43
+        },
+        {
+          "session_date": "2025-08-08",
+          "equity": 100048.22,
+          "cash": 90092.92,
+          "drawdown": 0.005409,
+          "exposure": 9955.3
+        },
+        {
+          "session_date": "2025-08-11",
+          "equity": 99677.68,
+          "cash": 99677.68,
+          "drawdown": 0.009092,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-12",
+          "equity": 99340.68,
+          "cash": 99340.68,
+          "drawdown": 0.012442,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-13",
+          "equity": 99008.77,
+          "cash": 99008.77,
+          "drawdown": 0.015742,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-08-14",
+          "equity": 98924.06,
+          "cash": 89296.46,
+          "drawdown": 0.016584,
+          "exposure": 9627.6
+        },
+        {
+          "session_date": "2025-08-15",
+          "equity": 98979.4,
+          "cash": 79506.2,
+          "drawdown": 0.016034,
+          "exposure": 19473.2
+        },
+        {
+          "session_date": "2025-08-18",
+          "equity": 98520.04,
+          "cash": 88848.76,
+          "drawdown": 0.0206,
+          "exposure": 9671.28
+        },
+        {
+          "session_date": "2025-08-19",
+          "equity": 98466.29,
+          "cash": 79181.31,
+          "drawdown": 0.021135,
+          "exposure": 19284.98
+        },
+        {
+          "session_date": "2025-08-20",
+          "equity": 98177.92,
+          "cash": 88589.24,
+          "drawdown": 0.024001,
+          "exposure": 9588.68
+        },
+        {
+          "session_date": "2025-08-21",
+          "equity": 98343.12,
+          "cash": 88589.24,
+          "drawdown": 0.022359,
+          "exposure": 9753.88
+        },
+        {
+          "session_date": "2025-08-22",
+          "equity": 98423.53,
+          "cash": 88539.85,
+          "drawdown": 0.02156,
+          "exposure": 9883.68
+        },
+        {
+          "session_date": "2025-08-25",
+          "equity": 98355.09,
+          "cash": 88539.85,
+          "drawdown": 0.02224,
+          "exposure": 9815.24
+        },
+        {
+          "session_date": "2025-08-26",
+          "equity": 98612.33,
+          "cash": 88539.85,
+          "drawdown": 0.019683,
+          "exposure": 10072.48
+        },
+        {
+          "session_date": "2025-08-27",
+          "equity": 98540.35,
+          "cash": 88539.85,
+          "drawdown": 0.020398,
+          "exposure": 10000.5
+        },
+        {
+          "session_date": "2025-08-28",
+          "equity": 98657.17,
+          "cash": 88539.85,
+          "drawdown": 0.019237,
+          "exposure": 10117.32
+        },
+        {
+          "session_date": "2025-08-29",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-01",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-02",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-03",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-04",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-05",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-08",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-09",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-10",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-11",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-12",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-15",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-16",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-17",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-18",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-19",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-22",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        },
+        {
+          "session_date": "2025-09-23",
+          "equity": 98578.89,
+          "cash": 98578.89,
+          "drawdown": 0.020015,
+          "exposure": 0.0
+        }
+      ],
+      "daily_returns": [
+        0.0,
+        -0.0001992,
+        0.00077595,
+        0.00080234,
+        0.00262618,
+        0.00033346,
+        6.89e-05,
+        0.00150297,
+        -0.00075036,
+        -0.00125491,
+        -0.0025604,
+        -0.00106727,
+        0.00022594,
+        -1.129e-05,
+        -0.00370361,
+        -0.0033809,
+        -0.00334113,
+        -0.00085558,
+        0.00055942,
+        -0.00464097,
+        -0.00054557,
+        -0.00292862,
+        0.00168266,
+        0.00081765,
+        -0.00069536,
+        0.00261542,
+        -0.00072993,
+        0.0011855,
+        -0.00079345,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metrics": {
+        "total_return": -0.014211099999999255,
+        "mean_daily_return": -0.0003100471385909049,
+        "annualized_return": -0.0754152789654361,
+        "annualized_vol": 0.023328140808611876,
+        "sharpe": -5.921255365276041,
+        "max_drawdown": 0.02400144424601949,
+        "n_sessions": 46.0,
+        "turnover": 1.74,
+        "avg_exposure_fraction": 0.055638,
+        "fill_rate": 0.409091,
+        "skipped_entries": 13,
+        "trade_count": 9,
+        "candidate_count": 22,
+        "reconciliation_error_inr": 0.0
+      }
+    }
+  },
+  "doubled_friction_d": {
+    "equity_curve": [
+      {
+        "session_date": "2025-07-22",
+        "equity": 100000.0,
+        "cash": 100000.0,
+        "drawdown": 0.0,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-07-23",
+        "equity": 99963.74,
+        "cash": 90309.26,
+        "drawdown": 0.000363,
+        "exposure": 9654.48
+      },
+      {
+        "session_date": "2025-07-24",
+        "equity": 100041.32,
+        "cash": 90309.26,
+        "drawdown": 0.0,
+        "exposure": 9732.06
+      },
+      {
+        "session_date": "2025-07-25",
+        "equity": 100121.6,
+        "cash": 90309.26,
+        "drawdown": 0.0,
+        "exposure": 9812.34
+      },
+      {
+        "session_date": "2025-07-28",
+        "equity": 100384.58,
+        "cash": 90309.26,
+        "drawdown": 0.0,
+        "exposure": 10075.32
+      },
+      {
+        "session_date": "2025-07-29",
+        "equity": 100418.06,
+        "cash": 90309.26,
+        "drawdown": 0.0,
+        "exposure": 10108.8
+      },
+      {
+        "session_date": "2025-07-30",
+        "equity": 100377.51,
+        "cash": 90774.04,
+        "drawdown": 0.000404,
+        "exposure": 9603.47
+      },
+      {
+        "session_date": "2025-07-31",
+        "equity": 100528.47,
+        "cash": 90774.04,
+        "drawdown": 0.0,
+        "exposure": 9754.43
+      },
+      {
+        "session_date": "2025-08-01",
+        "equity": 100452.99,
+        "cash": 90774.04,
+        "drawdown": 0.000751,
+        "exposure": 9678.95
+      },
+      {
+        "session_date": "2025-08-04",
+        "equity": 100326.85,
+        "cash": 90774.04,
+        "drawdown": 0.002006,
+        "exposure": 9552.81
+      },
+      {
+        "session_date": "2025-08-05",
+        "equity": 100069.81,
+        "cash": 90774.04,
+        "drawdown": 0.004562,
+        "exposure": 9295.77
+      },
+      {
+        "session_date": "2025-08-06",
+        "equity": 99916.59,
+        "cash": 89982.76,
+        "drawdown": 0.006087,
+        "exposure": 9933.83
+      },
+      {
+        "session_date": "2025-08-07",
+        "equity": 99939.19,
+        "cash": 89982.76,
+        "drawdown": 0.005862,
+        "exposure": 9956.43
+      },
+      {
+        "session_date": "2025-08-08",
+        "equity": 99938.06,
+        "cash": 89982.76,
+        "drawdown": 0.005873,
+        "exposure": 9955.3
+      },
+      {
+        "session_date": "2025-08-11",
+        "equity": 99537.12,
+        "cash": 99537.12,
+        "drawdown": 0.009861,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-12",
+        "equity": 99156.15,
+        "cash": 99156.15,
+        "drawdown": 0.013651,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-13",
+        "equity": 98776.94,
+        "cash": 98776.94,
+        "drawdown": 0.017423,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-14",
+        "equity": 98675.91,
+        "cash": 89048.31,
+        "drawdown": 0.018428,
+        "exposure": 9627.6
+      },
+      {
+        "session_date": "2025-08-15",
+        "equity": 98715.13,
+        "cash": 79407.93,
+        "drawdown": 0.018038,
+        "exposure": 19307.2
+      },
+      {
+        "session_date": "2025-08-18",
+        "equity": 98227.62,
+        "cash": 88720.26,
+        "drawdown": 0.022888,
+        "exposure": 9507.36
+      },
+      {
+        "session_date": "2025-08-19",
+        "equity": 98157.36,
+        "cash": 79036.58,
+        "drawdown": 0.023586,
+        "exposure": 19120.78
+      },
+      {
+        "session_date": "2025-08-20",
+        "equity": 97840.22,
+        "cash": 88414.06,
+        "drawdown": 0.026741,
+        "exposure": 9426.16
+      },
+      {
+        "session_date": "2025-08-21",
+        "equity": 98002.62,
+        "cash": 88414.06,
+        "drawdown": 0.025126,
+        "exposure": 9588.56
+      },
+      {
+        "session_date": "2025-08-22",
+        "equity": 98036.63,
+        "cash": 88152.95,
+        "drawdown": 0.024787,
+        "exposure": 9883.68
+      },
+      {
+        "session_date": "2025-08-25",
+        "equity": 97968.19,
+        "cash": 88152.95,
+        "drawdown": 0.025468,
+        "exposure": 9815.24
+      },
+      {
+        "session_date": "2025-08-26",
+        "equity": 98225.43,
+        "cash": 88152.95,
+        "drawdown": 0.022909,
+        "exposure": 10072.48
+      },
+      {
+        "session_date": "2025-08-27",
+        "equity": 98153.45,
+        "cash": 88152.95,
+        "drawdown": 0.023625,
+        "exposure": 10000.5
+      },
+      {
+        "session_date": "2025-08-28",
+        "equity": 98270.27,
+        "cash": 88152.95,
+        "drawdown": 0.022463,
+        "exposure": 10117.32
+      },
+      {
+        "session_date": "2025-08-29",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-01",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-02",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-03",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-04",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-05",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-08",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-09",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-10",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-11",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-12",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-15",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-16",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-17",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-18",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-19",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-22",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-23",
+        "equity": 98160.92,
+        "cash": 98160.92,
+        "drawdown": 0.023551,
+        "exposure": 0.0
+      }
+    ],
+    "daily_returns": [
+      0.0,
+      -0.0003626,
+      0.00077608,
+      0.00080247,
+      0.00262661,
+      0.00033352,
+      -0.00040381,
+      0.00150392,
+      -0.00075083,
+      -0.00125571,
+      -0.00256203,
+      -0.00153113,
+      0.00022619,
+      -1.131e-05,
+      -0.00401188,
+      -0.00382742,
+      -0.00382437,
+      -0.00102281,
+      0.00039746,
+      -0.00493855,
+      -0.00071528,
+      -0.00323093,
+      0.00165985,
+      0.00034703,
+      -0.00069811,
+      0.00262575,
+      -0.0007328,
+      0.00119018,
+      -0.00111275,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "metrics": {
+      "total_return": -0.01839079999999982,
+      "mean_daily_return": -0.000402245025861029,
+      "annualized_return": -0.09668825306472029,
+      "annualized_vol": 0.024800561449770338,
+      "sharpe": -6.506536025154125,
+      "max_drawdown": 0.026741180881396,
+      "n_sessions": 46.0,
+      "turnover": 1.74,
+      "avg_exposure_fraction": 0.055566,
+      "fill_rate": 0.409091,
+      "skipped_entries": 13,
+      "trade_count": 9,
+      "candidate_count": 22,
+      "reconciliation_error_inr": 0.0
+    }
+  },
+  "equal_weight_buy_and_hold": {
+    "equity_curve": [
+      {
+        "session_date": "2025-07-22",
+        "equity": 100000.0,
+        "drawdown": 0.0
+      },
+      {
+        "session_date": "2025-07-23",
+        "equity": 99081.88,
+        "drawdown": 0.009181
+      },
+      {
+        "session_date": "2025-07-24",
+        "equity": 97785.57,
+        "drawdown": 0.022144
+      },
+      {
+        "session_date": "2025-07-25",
+        "equity": 98459.38,
+        "drawdown": 0.015406
+      },
+      {
+        "session_date": "2025-07-28",
+        "equity": 99522.13,
+        "drawdown": 0.004779
+      },
+      {
+        "session_date": "2025-07-29",
+        "equity": 97776.88,
+        "drawdown": 0.022231
+      },
+      {
+        "session_date": "2025-07-30",
+        "equity": 98782.03,
+        "drawdown": 0.01218
+      },
+      {
+        "session_date": "2025-07-31",
+        "equity": 99714.34,
+        "drawdown": 0.002857
+      },
+      {
+        "session_date": "2025-08-01",
+        "equity": 98917.43,
+        "drawdown": 0.010826
+      },
+      {
+        "session_date": "2025-08-04",
+        "equity": 98964.87,
+        "drawdown": 0.010351
+      },
+      {
+        "session_date": "2025-08-05",
+        "equity": 97850.0,
+        "drawdown": 0.0215
+      },
+      {
+        "session_date": "2025-08-06",
+        "equity": 97957.26,
+        "drawdown": 0.020427
+      },
+      {
+        "session_date": "2025-08-07",
+        "equity": 97512.98,
+        "drawdown": 0.02487
+      },
+      {
+        "session_date": "2025-08-08",
+        "equity": 99194.37,
+        "drawdown": 0.008056
+      },
+      {
+        "session_date": "2025-08-11",
+        "equity": 99002.05,
+        "drawdown": 0.009979
+      },
+      {
+        "session_date": "2025-08-12",
+        "equity": 97924.18,
+        "drawdown": 0.020758
+      },
+      {
+        "session_date": "2025-08-13",
+        "equity": 96797.04,
+        "drawdown": 0.03203
+      },
+      {
+        "session_date": "2025-08-14",
+        "equity": 96432.56,
+        "drawdown": 0.035674
+      },
+      {
+        "session_date": "2025-08-15",
+        "equity": 97131.83,
+        "drawdown": 0.028682
+      },
+      {
+        "session_date": "2025-08-18",
+        "equity": 96110.76,
+        "drawdown": 0.038892
+      },
+      {
+        "session_date": "2025-08-19",
+        "equity": 95234.44,
+        "drawdown": 0.047656
+      },
+      {
+        "session_date": "2025-08-20",
+        "equity": 94126.88,
+        "drawdown": 0.058731
+      },
+      {
+        "session_date": "2025-08-21",
+        "equity": 95305.46,
+        "drawdown": 0.046945
+      },
+      {
+        "session_date": "2025-08-22",
+        "equity": 97650.63,
+        "drawdown": 0.023494
+      },
+      {
+        "session_date": "2025-08-25",
+        "equity": 97023.16,
+        "drawdown": 0.029768
+      },
+      {
+        "session_date": "2025-08-26",
+        "equity": 97363.77,
+        "drawdown": 0.026362
+      },
+      {
+        "session_date": "2025-08-27",
+        "equity": 96838.56,
+        "drawdown": 0.031614
+      },
+      {
+        "session_date": "2025-08-28",
+        "equity": 96849.36,
+        "drawdown": 0.031506
+      },
+      {
+        "session_date": "2025-08-29",
+        "equity": 97568.5,
+        "drawdown": 0.024315
+      },
+      {
+        "session_date": "2025-09-01",
+        "equity": 99365.67,
+        "drawdown": 0.006343
+      },
+      {
+        "session_date": "2025-09-02",
+        "equity": 97463.46,
+        "drawdown": 0.025365
+      },
+      {
+        "session_date": "2025-09-03",
+        "equity": 98075.07,
+        "drawdown": 0.019249
+      },
+      {
+        "session_date": "2025-09-04",
+        "equity": 100132.7,
+        "drawdown": 0.0
+      },
+      {
+        "session_date": "2025-09-05",
+        "equity": 103197.78,
+        "drawdown": 0.0
+      },
+      {
+        "session_date": "2025-09-08",
+        "equity": 104931.25,
+        "drawdown": 0.0
+      },
+      {
+        "session_date": "2025-09-09",
+        "equity": 107736.95,
+        "drawdown": 0.0
+      },
+      {
+        "session_date": "2025-09-10",
+        "equity": 107990.27,
+        "drawdown": 0.0
+      },
+      {
+        "session_date": "2025-09-11",
+        "equity": 108222.82,
+        "drawdown": 0.0
+      },
+      {
+        "session_date": "2025-09-12",
+        "equity": 106743.41,
+        "drawdown": 0.01367
+      },
+      {
+        "session_date": "2025-09-15",
+        "equity": 106544.79,
+        "drawdown": 0.015505
+      },
+      {
+        "session_date": "2025-09-16",
+        "equity": 107705.87,
+        "drawdown": 0.004777
+      },
+      {
+        "session_date": "2025-09-17",
+        "equity": 106231.0,
+        "drawdown": 0.018405
+      },
+      {
+        "session_date": "2025-09-18",
+        "equity": 106257.5,
+        "drawdown": 0.01816
+      },
+      {
+        "session_date": "2025-09-19",
+        "equity": 106628.39,
+        "drawdown": 0.014733
+      },
+      {
+        "session_date": "2025-09-22",
+        "equity": 105106.7,
+        "drawdown": 0.028794
+      },
+      {
+        "session_date": "2025-09-23",
+        "equity": 103810.67,
+        "drawdown": 0.040769
+      }
+    ],
+    "daily_returns": [
+      0.0,
+      -0.00918125,
+      -0.01308313,
+      0.0068906,
+      0.01079385,
+      -0.01753628,
+      0.01028001,
+      0.00943806,
+      -0.00799198,
+      0.00047964,
+      -0.0112653,
+      0.00109614,
+      -0.00453541,
+      0.01724273,
+      -0.00193883,
+      -0.01088738,
+      -0.01151032,
+      -0.00376545,
+      0.00725143,
+      -0.01051223,
+      -0.00911775,
+      -0.01162991,
+      0.01252127,
+      0.02460681,
+      -0.00642568,
+      0.00351066,
+      -0.00539436,
+      0.00011152,
+      0.00742541,
+      0.01841951,
+      -0.01914347,
+      0.00627523,
+      0.02098015,
+      0.03061022,
+      0.01679757,
+      0.02673843,
+      0.00235129,
+      0.00215344,
+      -0.01367001,
+      -0.00186076,
+      0.01089762,
+      -0.01369357,
+      0.00024946,
+      0.00349049,
+      -0.01427096,
+      -0.01233056
+    ],
+    "metrics": {
+      "total_return": 0.038106729900565295,
+      "mean_daily_return": 0.0008884117603880255,
+      "annualized_return": 0.2273769097268512,
+      "annualized_vol": 0.19714229607464143,
+      "sharpe": 0.8312765290901086,
+      "max_drawdown": 0.05873123853579554,
+      "n_sessions": 46.0
+    }
+  },
+  "random_filter_baseline": {
+    "equity_curve": [
+      {
+        "session_date": "2025-07-22",
+        "equity": 100000.0,
+        "cash": 100000.0,
+        "drawdown": 0.0,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-07-23",
+        "equity": 99980.08,
+        "cash": 90325.6,
+        "drawdown": 0.000199,
+        "exposure": 9654.48
+      },
+      {
+        "session_date": "2025-07-24",
+        "equity": 100057.66,
+        "cash": 90325.6,
+        "drawdown": 0.0,
+        "exposure": 9732.06
+      },
+      {
+        "session_date": "2025-07-25",
+        "equity": 100137.94,
+        "cash": 90325.6,
+        "drawdown": 0.0,
+        "exposure": 9812.34
+      },
+      {
+        "session_date": "2025-07-28",
+        "equity": 100400.92,
+        "cash": 90325.6,
+        "drawdown": 0.0,
+        "exposure": 10075.32
+      },
+      {
+        "session_date": "2025-07-29",
+        "equity": 100434.4,
+        "cash": 90325.6,
+        "drawdown": 0.0,
+        "exposure": 10108.8
+      },
+      {
+        "session_date": "2025-07-30",
+        "equity": 100375.27,
+        "cash": 100375.27,
+        "drawdown": 0.000589,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-07-31",
+        "equity": 100375.27,
+        "cash": 100375.27,
+        "drawdown": 0.000589,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-01",
+        "equity": 100274.26,
+        "cash": 90595.31,
+        "drawdown": 0.001594,
+        "exposure": 9678.95
+      },
+      {
+        "session_date": "2025-08-04",
+        "equity": 100148.12,
+        "cash": 90595.31,
+        "drawdown": 0.00285,
+        "exposure": 9552.81
+      },
+      {
+        "session_date": "2025-08-05",
+        "equity": 100043.15,
+        "cash": 100043.15,
+        "drawdown": 0.003896,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-06",
+        "equity": 100043.15,
+        "cash": 100043.15,
+        "drawdown": 0.003896,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-07",
+        "equity": 100043.15,
+        "cash": 100043.15,
+        "drawdown": 0.003896,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-08",
+        "equity": 100043.15,
+        "cash": 100043.15,
+        "drawdown": 0.003896,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-11",
+        "equity": 100043.15,
+        "cash": 100043.15,
+        "drawdown": 0.003896,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-12",
+        "equity": 99706.15,
+        "cash": 99706.15,
+        "drawdown": 0.007251,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-13",
+        "equity": 99706.15,
+        "cash": 99706.15,
+        "drawdown": 0.007251,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-14",
+        "equity": 99621.44,
+        "cash": 89993.84,
+        "drawdown": 0.008094,
+        "exposure": 9627.6
+      },
+      {
+        "session_date": "2025-08-15",
+        "equity": 99676.81,
+        "cash": 80120.61,
+        "drawdown": 0.007543,
+        "exposure": 19556.2
+      },
+      {
+        "session_date": "2025-08-18",
+        "equity": 99216.41,
+        "cash": 89463.17,
+        "drawdown": 0.012127,
+        "exposure": 9753.24
+      },
+      {
+        "session_date": "2025-08-19",
+        "equity": 99233.07,
+        "cash": 89463.17,
+        "drawdown": 0.011961,
+        "exposure": 9769.9
+      },
+      {
+        "session_date": "2025-08-20",
+        "equity": 98936.76,
+        "cash": 79847.46,
+        "drawdown": 0.014912,
+        "exposure": 19089.3
+      },
+      {
+        "session_date": "2025-08-21",
+        "equity": 99027.4,
+        "cash": 89190.86,
+        "drawdown": 0.014009,
+        "exposure": 9836.54
+      },
+      {
+        "session_date": "2025-08-22",
+        "equity": 98988.2,
+        "cash": 98988.2,
+        "drawdown": 0.014399,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-08-25",
+        "equity": 98920.43,
+        "cash": 89188.37,
+        "drawdown": 0.015074,
+        "exposure": 9732.06
+      },
+      {
+        "session_date": "2025-08-26",
+        "equity": 99175.49,
+        "cash": 89188.37,
+        "drawdown": 0.012535,
+        "exposure": 9987.12
+      },
+      {
+        "session_date": "2025-08-27",
+        "equity": 99104.12,
+        "cash": 89188.37,
+        "drawdown": 0.013245,
+        "exposure": 9915.75
+      },
+      {
+        "session_date": "2025-08-28",
+        "equity": 99219.95,
+        "cash": 89188.37,
+        "drawdown": 0.012092,
+        "exposure": 10031.58
+      },
+      {
+        "session_date": "2025-08-29",
+        "equity": 99377.1,
+        "cash": 79473.11,
+        "drawdown": 0.010527,
+        "exposure": 19903.99
+      },
+      {
+        "session_date": "2025-09-01",
+        "equity": 99572.58,
+        "cash": 89532.13,
+        "drawdown": 0.008581,
+        "exposure": 10040.45
+      },
+      {
+        "session_date": "2025-09-02",
+        "equity": 99646.78,
+        "cash": 89532.13,
+        "drawdown": 0.007842,
+        "exposure": 10114.65
+      },
+      {
+        "session_date": "2025-09-03",
+        "equity": 99702.08,
+        "cash": 89532.13,
+        "drawdown": 0.007292,
+        "exposure": 10169.95
+      },
+      {
+        "session_date": "2025-09-04",
+        "equity": 100071.68,
+        "cash": 89532.13,
+        "drawdown": 0.003612,
+        "exposure": 10539.55
+      },
+      {
+        "session_date": "2025-09-05",
+        "equity": 100085.39,
+        "cash": 100085.39,
+        "drawdown": 0.003475,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-08",
+        "equity": 100085.39,
+        "cash": 100085.39,
+        "drawdown": 0.003475,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-09",
+        "equity": 100085.39,
+        "cash": 100085.39,
+        "drawdown": 0.003475,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-10",
+        "equity": 100085.39,
+        "cash": 100085.39,
+        "drawdown": 0.003475,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-11",
+        "equity": 100085.39,
+        "cash": 100085.39,
+        "drawdown": 0.003475,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-12",
+        "equity": 100085.39,
+        "cash": 100085.39,
+        "drawdown": 0.003475,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-15",
+        "equity": 100085.39,
+        "cash": 100085.39,
+        "drawdown": 0.003475,
+        "exposure": 0.0
+      },
+      {
+        "session_date": "2025-09-16",
+        "equity": 100256.54,
+        "cash": 90489.38,
+        "drawdown": 0.001771,
+        "exposure": 9767.16
+      },
+      {
+        "session_date": "2025-09-17",
+        "equity": 99994.72,
+        "cash": 90489.38,
+        "drawdown": 0.004378,
+        "exposure": 9505.34
+      },
+      {
+        "session_date": "2025-09-18",
+        "equity": 100252.12,
+        "cash": 90489.38,
+        "drawdown": 0.001815,
+        "exposure": 9762.74
+      },
+      {
+        "session_date": "2025-09-19",
+        "equity": 100107.17,
+        "cash": 90489.38,
+        "drawdown": 0.003258,
+        "exposure": 9617.79
+      },
+      {
+        "session_date": "2025-09-22",
+        "equity": 100064.14,
+        "cash": 90489.38,
+        "drawdown": 0.003687,
+        "exposure": 9574.76
+      },
+      {
+        "session_date": "2025-09-23",
+        "equity": 100051.15,
+        "cash": 100051.15,
+        "drawdown": 0.003816,
+        "exposure": 0.0
+      }
+    ],
+    "daily_returns": [
+      0.0,
+      -0.0001992,
+      0.00077595,
+      0.00080234,
+      0.00262618,
+      0.00033346,
+      -0.00058874,
+      0.0,
+      -0.00100632,
+      -0.00125795,
+      -0.00104815,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.00336855,
+      0.0,
+      -0.0008496,
+      0.0005558,
+      -0.00461893,
+      0.00016792,
+      -0.002986,
+      0.00091614,
+      -0.00039585,
+      -0.00068463,
+      0.00257844,
+      -0.00071963,
+      0.00116877,
+      0.00158385,
+      0.00196705,
+      0.00074519,
+      0.00055496,
+      0.00370704,
+      0.000137,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.00171004,
+      -0.0026115,
+      0.00257414,
+      -0.00144585,
+      -0.00042984,
+      -0.00012982
+    ],
+    "metrics": {
+      "total_return": 0.0005115000000011083,
+      "mean_daily_return": 1.2254730290594173e-05,
+      "annualized_return": 0.0028053416612878745,
+      "annualized_vol": 0.024207712913905388,
+      "sharpe": -2.350978308821525,
+      "max_drawdown": 0.01507421759875078,
+      "n_sessions": 46.0,
+      "turnover": 1.76,
+      "avg_exposure_fraction": 0.064313,
+      "fill_rate": 0.409091,
+      "skipped_entries": 13,
+      "trade_count": 9,
+      "candidate_count": 22,
+      "reconciliation_error_inr": 0.0
+    }
+  },
+  "telemetry": {
+    "A": {
+      "pass_count": 32,
+      "veto_count": 0,
+      "valid_abstain_count": 0,
+      "system_failure_count": 0,
+      "coverage": 1.0,
+      "citation_accuracy": 1.0,
+      "schema_failures": 0,
+      "provider_failures": 0,
+      "injection_failures": 0,
+      "unsupported_claims": 0,
+      "p50_latency_ms": 0.0,
+      "p95_latency_ms": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "uncached_tokens_in": 0,
+      "uncached_tokens_out": 0,
+      "estimated_cost_usd": 0.0,
+      "cache_hits": 0,
+      "fresh_calls": 0
+    },
+    "B": {
+      "pass_count": 22,
+      "veto_count": 0,
+      "valid_abstain_count": 10,
+      "system_failure_count": 0,
+      "coverage": 0.6875,
+      "citation_accuracy": 1.0,
+      "schema_failures": 0,
+      "provider_failures": 0,
+      "injection_failures": 0,
+      "unsupported_claims": 0,
+      "p50_latency_ms": 0.0,
+      "p95_latency_ms": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "uncached_tokens_in": 0,
+      "uncached_tokens_out": 0,
+      "estimated_cost_usd": 0.0,
+      "cache_hits": 0,
+      "fresh_calls": 32
+    },
+    "C": {
+      "pass_count": 22,
+      "veto_count": 0,
+      "valid_abstain_count": 10,
+      "system_failure_count": 0,
+      "coverage": 0.6875,
+      "citation_accuracy": 1.0,
+      "schema_failures": 0,
+      "provider_failures": 0,
+      "injection_failures": 0,
+      "unsupported_claims": 0,
+      "p50_latency_ms": 0.0,
+      "p95_latency_ms": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "uncached_tokens_in": 0,
+      "uncached_tokens_out": 0,
+      "estimated_cost_usd": 0.0,
+      "cache_hits": 0,
+      "fresh_calls": 96
+    },
+    "D": {
+      "pass_count": 22,
+      "veto_count": 0,
+      "valid_abstain_count": 10,
+      "system_failure_count": 0,
+      "coverage": 0.6875,
+      "citation_accuracy": 1.0,
+      "schema_failures": 0,
+      "provider_failures": 0,
+      "injection_failures": 0,
+      "unsupported_claims": 0,
+      "p50_latency_ms": 0.0,
+      "p95_latency_ms": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "uncached_tokens_in": 0,
+      "uncached_tokens_out": 0,
+      "estimated_cost_usd": 0.0,
+      "cache_hits": 64,
+      "fresh_calls": 96
+    }
+  },
+  "primary_comparison": {
+    "label": "D - B (mean daily net portfolio return, incl. cash days)",
+    "predeclared": true,
+    "mean_diff": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "n_obs": 46,
+    "block_length": 5,
+    "n_boot": 2000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "spans_zero": true
+  },
+  "rebuttal_comparison": {
+    "label": "D - C (isolating single rebuttal round)",
+    "predeclared": false,
+    "mean_diff": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "n_obs": 46,
+    "block_length": 5,
+    "n_boot": 2000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "spans_zero": true
+  },
+  "candidate_outcomes": {
+    "avoided_losses_d": 1,
+    "missed_winners_d": 9,
+    "net_avoided_minus_missed": -8,
+    "d_vs_b_disagreements": 0,
+    "debate_hurt_count": 0,
+    "cost_per_improvement_note": "Counts reported directly; ratio omitted because incremental gain is <= 0 or inference spend is \u20b90 (offline/local)."
+  },
+  "disagreements": []
+}

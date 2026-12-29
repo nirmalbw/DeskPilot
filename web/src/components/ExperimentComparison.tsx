@@ -149,6 +149,11 @@ export default function ExperimentComparison({ experiment, error }: ExperimentCo
       {/* Honest Uncertainty Banner */}
       <div className="callout callout-amber" role="note">
         <strong>Statistical Honesty Notice:</strong> {experiment.disclaimer}
+        {experiment.is_simulated && (
+          <div style={{ marginTop: 4 }}>
+            The agents in this run follow a script, so it checks the machinery. It cannot show whether debate helps.
+          </div>
+        )}
         {anySpansZero && (
           <div style={{ marginTop: 4 }}>
             Paired moving-block bootstrap CI spans zero — insufficient statistical evidence to claim Debate (D) outperforms B or C.
@@ -390,7 +395,7 @@ export default function ExperimentComparison({ experiment, error }: ExperimentCo
                     <td className="num">{m.sharpe.toFixed(2)}</td>
                     <td className="num text-terracotta">{(m.max_drawdown * 100).toFixed(2)}%</td>
                     <td className="num">
-                      {m.turnover !== undefined ? formatINR(m.turnover) : "—"}
+                      {m.turnover !== undefined ? `${m.turnover.toFixed(2)}×` : "—"}
                     </td>
                     <td className="num">
                       {m.avg_exposure_fraction !== undefined
@@ -454,6 +459,13 @@ export default function ExperimentComparison({ experiment, error }: ExperimentCo
               </tr>
             </thead>
             <tbody>
+              {experiment.disagreements.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="text-muted">
+                    None. B and D gave the same verdict on every trade, so their lines overlap in the charts above.
+                  </td>
+                </tr>
+              )}
               {experiment.disagreements.map((d) => {
                 const isSel = selectedCase?.snapshot_id === d.snapshot_id;
                 return (

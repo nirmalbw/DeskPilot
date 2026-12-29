@@ -309,7 +309,7 @@ export default function DecisionReplay({
       <section className="card" aria-label="Proposal selector">
         <div className="card-title-row">
           <h3 className="card-title">Candidate Proposals</h3>
-          <span className="micro">{proposals.length} synthetic snapshot(s)</span>
+          <span className="micro">{proposals.length} {proposals.some((p) => !p.is_simulated) ? "AI decision(s) on real prices" : "synthetic snapshot(s)"}</span>
         </div>
         <div className="table-wrap">
           <table className="ledger-table">
@@ -384,7 +384,7 @@ export default function DecisionReplay({
                     : "N/A"}
                 </div>
               </div>
-              <div className="row">
+              {detail.is_simulated && <div className="row">
                 <label className="micro" htmlFor="approval-token-input" style={{ marginRight: 2 }}>
                   Token:
                 </label>
@@ -427,7 +427,7 @@ export default function DecisionReplay({
                 >
                   Reject
                 </button>
-              </div>
+              </div>}
             </div>
 
             {halted && (
@@ -458,7 +458,7 @@ export default function DecisionReplay({
             )}
 
             {/* Future Hidden Block */}
-            {!activeReveal ? (
+            {!detail.is_simulated ? null : !activeReveal ? (
               <div className="future-lock">
                 <div>
                   <div className="mono" style={{ fontWeight: 600, color: "var(--amber)", fontSize: 12.5 }}>
@@ -585,7 +585,7 @@ export default function DecisionReplay({
             <section className="card">
               <div className="card-title-row">
                 <h3 className="card-title">Snapshot Bars Up to Cutoff</h3>
-                <span className="micro">t-5 → t0 (no future leakage)</span>
+                <span className="micro">{detail.is_simulated ? "t-5 → t0 (no future leakage)" : "Last 30 NSE sessions"}</span>
               </div>
               <figure style={{ margin: 0 }} aria-label="Daily closing prices up to cutoff">
                 <div style={{ width: "100%", height: 220 }}>
@@ -612,7 +612,7 @@ export default function DecisionReplay({
                         }}
                         formatter={(value: number) => [`₹${value.toFixed(2)}`, "Close"]}
                       />
-                      <Bar dataKey="close" fill="#e0a458" radius={[2, 2, 0, 0]} />
+                      <Bar dataKey="close" fill="#e0a458" radius={[2, 2, 0, 0]} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

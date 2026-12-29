@@ -5,6 +5,7 @@ import { type DataSource, formatINR, formatIST, triggerWorker } from "../api/cli
 interface OrderHistoryProps {
   source: DataSource;
   orders: OrdersResponse | null;
+  live?: boolean;
   onRefreshOrders: () => Promise<void>;
 }
 
@@ -16,7 +17,7 @@ function stateBadge(state: string) {
   return "badge badge-amber";
 }
 
-export default function OrderHistory({ source, orders, onRefreshOrders }: OrderHistoryProps) {
+export default function OrderHistory({ source, orders, live = false, onRefreshOrders }: OrderHistoryProps) {
   const [workerResult, setWorkerResult] = useState<WorkerRunResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -52,14 +53,16 @@ export default function OrderHistory({ source, orders, onRefreshOrders }: OrderH
             End-to-end audit trace from proposal through cash reservation, order intent, paper broker execution, fills, and ledger entries.
           </p>
         </div>
-        <div className="row">
-          <button type="button" className="btn btn-emerald" disabled={busy} onClick={() => runCycle(false)}>
-            Run Worker
-          </button>
-          <button type="button" className="btn btn-terracotta" disabled={busy} onClick={() => runCycle(true)}>
-            Simulate Crash After Broker Accept
-          </button>
-        </div>
+        {!live && (
+          <div className="row">
+            <button type="button" className="btn btn-emerald" disabled={busy} onClick={() => runCycle(false)}>
+              Run Worker
+            </button>
+            <button type="button" className="btn btn-terracotta" disabled={busy} onClick={() => runCycle(true)}>
+              Simulate Crash After Broker Accept
+            </button>
+          </div>
+        )}
       </div>
 
       {error && <div className="callout callout-terracotta">{error}</div>}
@@ -107,7 +110,9 @@ export default function OrderHistory({ source, orders, onRefreshOrders }: OrderH
       <section className="stack">
         {orders.orders.length === 0 ? (
           <div className="card text-muted mono">
-            No order intents yet. Approve a proposal in Decision Replay, or click Simulate Crash After Broker Accept to run a recovery cycle.
+            {live
+              ? "No orders yet. Orders appear here when the AI agents approve a trade."
+              : "No order intents yet. Approve a proposal in Decision Replay, or click Simulate Crash After Broker Accept to run a recovery cycle."}
           </div>
         ) : (
           orders.orders.map((ord) => {

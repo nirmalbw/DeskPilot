@@ -11,6 +11,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
@@ -288,6 +289,20 @@ class AgentTraceRow(Base):
     cache_hit: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_simulated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at_utc: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=utc_now)
+
+
+class AutopilotRecordRow(Base):
+    """Autopilot decisions (with full agent reports), exits, and equity checkpoints."""
+
+    __tablename__ = "autopilot_records"
+    __table_args__ = (Index("ix_autopilot_records_kind_created", "kind", "created_at_utc"),)
+
+    record_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    symbol: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    proposal_id: Mapped[str] = mapped_column(String(128), nullable=False, default="")
+    payload_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at_utc: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
 
 
 class ExperimentRunRow(Base):

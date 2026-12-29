@@ -460,7 +460,10 @@ def build_decision_graph(
     else:
         builder.add_edge("finalize", END)
 
-    return builder.compile(checkpointer=checkpointer or InMemorySaver())
+    # Only a paused human review needs saved state; otherwise checkpointing is pure overhead.
+    if checkpointer is None and require_human_interrupt:
+        checkpointer = InMemorySaver()
+    return builder.compile(checkpointer=checkpointer)
 
 
 def make_initial_state(
@@ -500,14 +503,20 @@ def run_decision_graph(
     require_human_interrupt: bool = False,
     thread_id: str | None = None,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
+    graph: Any | None = None,
 ) -> DebateState:
-    """Execute the LangGraph decision pipeline and return the final typed DebateState."""
-    graph = build_decision_graph(
-        provider,
-        cache=cache,
-        checkpointer=checkpointer,
-        require_human_interrupt=require_human_interrupt,
-    )
+    """Execute the LangGraph decision pipeline and return the final typed DebateState.
+
+    Compiling costs far more than one run, so callers with many candidates should build the
+    graph once with `build_decision_graph` and pass it as `graph`.
+    """
+    if graph is None:
+        graph = build_decision_graph(
+            provider,
+            cache=cache,
+            checkpointer=checkpointer,
+            require_human_interrupt=require_human_interrupt,
+        )
     tid = thread_id or f"{snapshot.snapshot_id}:{variant.value}:{uuid4().hex[:8]}"
     result = graph.invoke(
         make_initial_state(snapshot, variant, provider),
